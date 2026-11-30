@@ -5,13 +5,13 @@
 <title>Get Risers</title>
 <meta name="robots" content="noindex">
 <!-- Target of the homepage QR code (and anything printed later).
-     iPhones go straight to the App Store once live; everyone else lands on
-     the homepage, which shows the right version for their device. -->
-<script src="/assets/launch.js"></script>
+     Phones go straight to their own store (App Store or Google Play);
+     everyone else lands on the homepage, which shows both. -->
+<script src="/assets/launch.js?v=2"></script>
 <script>
   (function () {
     var L = window.RISERS_LAUNCH || {};
-    var to = (L.state === 'ios-live' && L.platform === 'ios' && L.appStoreUrl) ? L.appStoreUrl : '/';
+    var to = (L.state === 'live' && L.storeUrl) ? L.storeUrl : '/';
     location.replace(to);
   })();
 </script>

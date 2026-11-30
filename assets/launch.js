@@ -2,26 +2,23 @@
  *
  * LAUNCH decides what the site offers:
  *   'waitlist'  the pre-launch site: waitlist forms and referral links.
- *   'ios-live'  App Store badge as the main call to action; Android visitors
- *               get a "notify me" form until Google Play is ready.
+ *   'live'      App Store and Google Play badges. Phones see only their own
+ *               store; desktop sees both plus the QR code.
  *
- * To go live: change LAUNCH to 'ios-live' (APP_STORE_ID is already set).
- * Full launch-day steps: docs/launch-checklist.md in the app repo
- * (Risers Build Folder), "Launch day" → "The website".
- *
- * Preview without flipping: add ?launch=ios-live to any page URL, and
+ * Preview the other state with ?launch=waitlist on any page URL, and add
  * ?platform=ios|android|desktop to force a device version.
  *
  * Loaded as a plain (blocking) script in <head> so the <html> attributes are
  * set before first paint; assets/launch.css does the showing and hiding.
  */
 (function () {
-  var LAUNCH = 'ios-live';
+  var LAUNCH = 'live';
   var APP_STORE_ID = '6798331472'; // Apple ID from App Store Connect → App Information
+  var PLAY_STORE_ID = 'com.dylchuck.risers'; // Android package name
 
   var q = new URLSearchParams(location.search);
   var launchParam = q.get('launch');
-  if (launchParam === 'waitlist' || launchParam === 'ios-live') LAUNCH = launchParam;
+  if (launchParam === 'waitlist' || launchParam === 'live') LAUNCH = launchParam;
 
   var platform = q.get('platform');
   if (platform !== 'ios' && platform !== 'android' && platform !== 'desktop') {
@@ -38,20 +35,17 @@
   root.setAttribute('data-platform', platform);
 
   var appStoreUrl = APP_STORE_ID ? 'https://apps.apple.com/app/id' + APP_STORE_ID : '';
+  var playStoreUrl = 'https://play.google.com/store/apps/details?id=' + PLAY_STORE_ID;
+  // The one store that fits this device ('' on desktop, where both are offered).
+  var storeUrl = platform === 'ios' ? appStoreUrl : platform === 'android' ? playStoreUrl : '';
 
   // Safari's native "Open in App Store" bar at the top of the page.
-  if (LAUNCH === 'ios-live' && APP_STORE_ID) {
+  if (LAUNCH === 'live' && APP_STORE_ID) {
     var meta = document.createElement('meta');
     meta.name = 'apple-itunes-app';
     meta.content = 'app-id=' + APP_STORE_ID;
     document.head.appendChild(meta);
   }
 
-  // Point every App Store link at the listing once the page has parsed.
-  document.addEventListener('DOMContentLoaded', function () {
-    if (!appStoreUrl) return;
-    document.querySelectorAll('[data-appstore]').forEach(function (a) { a.href = appStoreUrl; });
-  });
-
-  window.RISERS_LAUNCH = { state: LAUNCH, platform: platform, appStoreUrl: appStoreUrl };
+  window.RISERS_LAUNCH = { state: LAUNCH, platform: platform, storeUrl: storeUrl };
 })();
