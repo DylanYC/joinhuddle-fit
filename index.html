@@ -1772,11 +1772,15 @@
      like a note pencilled onto a draft. Borrows the site's two human marks:
      the shared .ul-hand squiggle (here thinner, under "healthy") and the
      Caveat hand from the Our Story sign-off. One ink for the whole mark —
-     --accent2, the same blue as the squiggle under "yours" — so it reads as
-     one pen stroke, not UI. It hangs below the sub's last line, so the sub
+     --anno-ink, the pop-orange blends (#C37134 light / #F4A171 dark) — so it
+     reads as one pen stroke, not UI. It hangs below the sub's last line, so the sub
      gets bottom padding to hold it clear of the store badges. */
-  .rhero-center .rhero-sub--keep{padding-bottom:34px;}
+  .rhero-center .rhero-sub--keep{padding-bottom:34px;--anno-ink:#F4A171;}
+  .light .rhero-center .rhero-sub--keep{--anno-ink:#C37134;}
+  .rhero-anno.ul-hand > svg path{stroke:var(--anno-ink);}
   .rhero-anno.ul-hand{white-space:normal;}
+  /* keeps "healthy," together so the comma can't wrap onto its own line */
+  .rhero-anno-wrap{white-space:nowrap;}
   /* Fallback (set by the script at the end of the page): when "healthy" is
      not on the sub's last line, e.g. 360px Androids where the sub runs to 4
      lines, the note would sit on the next line of text, so it is dropped and
@@ -1786,7 +1790,7 @@
   .rhero-sub--keep.anno-off .rhero-anno-note{display:none;}
   .rhero-anno.ul-hand > svg{bottom:-0.16em;height:0.3em;opacity:.85;}
   .rhero-anno.ul-hand > svg path{stroke-width:2;}
-  .rhero-anno-note{position:absolute;left:calc(38% - var(--anno-shift,0px));top:calc(100% + 3px);display:flex;align-items:flex-end;gap:2px;white-space:nowrap;pointer-events:none;color:var(--accent2);}
+  .rhero-anno-note{position:absolute;left:calc(38% - var(--anno-shift,0px));top:calc(100% + 3px);display:flex;align-items:flex-end;gap:2px;white-space:nowrap;pointer-events:none;color:var(--anno-ink);}
   .rhero-anno-note > svg{position:static;width:20px;height:22px;flex:none;overflow:visible;}
   .rhero-anno-note > svg path{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-dasharray:0 4;opacity:.85;}
   .rhero-anno-note span{font-family:"Caveat","Segoe Script","Bradley Hand",cursive;font-weight:600;font-size:clamp(19px,1.5vw,22px);line-height:1;letter-spacing:.01em;transform:translateY(9px) rotate(-3deg);transform-origin:left bottom;}
@@ -2239,7 +2243,7 @@
       -->
       <p class="rhero-kicker rhero-kicker--rotate"><span class="rhero-kicker-sr">Find consistency, together. Friendly accountability.</span><span class="rk" aria-hidden="true">Find consistency, together</span><span class="rk" aria-hidden="true">Friendly accountability</span></p>
       <h1 class="rhero-h rhero-h--keep">Keep <span class="rhero-shine">each other</span> going.</h1>
-      <p class="rhero-sub rhero-sub--keep">Risers is a private app where you and your inner circle plan the small things that keep you <span class="rhero-anno ul-hand">healthy<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 44 5, 88 12, 132 8 C 176 4, 218 12, 260 8 C 277 6, 290 10, 298 8"/></svg><span class="rhero-anno-note" aria-hidden="true"><svg viewBox="0 0 20 22"><path d="M2 1 C 2 11, 7 18, 17 19"/></svg><span>like fitness, nutrition or hobbies</span></span></span>, and share wins with photos.</p>
+      <p class="rhero-sub rhero-sub--keep">A private app for partners or close circles to plan the small things to keep <span class="rhero-anno-wrap"><span class="rhero-anno ul-hand">healthy<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 44 5, 88 12, 132 8 C 176 4, 218 12, 260 8 C 277 6, 290 10, 298 8"/></svg><span class="rhero-anno-note" aria-hidden="true"><svg viewBox="0 0 20 22"><path d="M2 1 C 2 11, 7 18, 17 19"/></svg><span>like fitness, nutrition or hobbies</span></span></span>,</span> and share daily wins with photos.</p>
       <div class="rhero-cta-center">
         <!-- LIVE (assets/launch.js → live): phones see their own store, desktop both -->
         <div class="when-live">
