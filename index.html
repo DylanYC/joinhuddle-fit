@@ -54,7 +54,7 @@
 <link rel="preload" as="font" type="font/woff2" href="assets/risers-display.woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Instrument+Serif:ital@0;1&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
 
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&display=swap');
@@ -1510,6 +1510,29 @@
      full stop. Same face/tracking family as .rhero-iceyebrow. */
   .rhero-kicker{font-family:'Bricolage Grotesque',sans-serif;font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--r-accent);margin:0 0 12px;}
   @media (max-width:600px){.rhero-kicker{font-size:11px;margin-bottom:8px;}}
+  /* ROTATING KICKER (trial, 2026-12): two phrases stacked in one grid cell,
+     crossfading on a single 14s cycle (7s each). Each phrase rises in from
+     a touch below and drifts out a touch above with a soft blur, so the swap
+     reads as one line breathing rather than a ticker. The cell sizes to the
+     wider phrase, so nothing below it shifts. Screen readers get both
+     phrases once via .rhero-kicker-sr; reduced motion holds the first. */
+  .rhero-kicker--rotate{display:grid;justify-items:center;}
+  .rhero-kicker--rotate .rk{grid-area:1/1;opacity:0;animation:rk-swap var(--rk-cycle,14s) cubic-bezier(.4,0,.2,1) infinite both;}
+  .rhero-kicker--rotate .rk:nth-child(2){animation-delay:calc(var(--rk-cycle,14s) / 2);}
+  @keyframes rk-swap{
+    0%{opacity:0;transform:translateY(.55em);filter:blur(3px);}
+    9%{opacity:1;transform:none;filter:blur(0);}
+    46%{opacity:1;transform:none;filter:blur(0);}
+    55%{opacity:0;transform:translateY(-.55em);filter:blur(3px);}
+    100%{opacity:0;transform:translateY(-.55em);filter:blur(3px);}
+  }
+  /* first phrase is already in place on load instead of fading up from nothing */
+  .rhero-kicker--rotate .rk:first-child{animation-delay:calc(var(--rk-cycle,14s) * -.09);}
+  .rhero-kicker-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+  @media (prefers-reduced-motion: reduce){
+    .rhero-kicker--rotate .rk{animation:none;}
+    .rhero-kicker--rotate .rk:first-child{opacity:1;}
+  }
   .rhero-h.rhero-h--keep{font-weight:800;font-size:clamp(24px,calc((100vw - 48px) / 10.95),65px);line-height:1.08;letter-spacing:-0.025em;}
   /* "each other" takes line 2's shimmer as-is — same stops, same --ask-*
      tokens, same ask-shimmer keyframes. inline-block gives background-clip a
@@ -1745,6 +1768,28 @@
      viewport, and a fixed 600px that held two lines at 16px was ~5px short
      of holding them at 19px, which tipped wide screens into three. */
   .rhero-center .rhero-sub--keep{max-width:40em;text-wrap:balance;}
+  /* MARGIN NOTE (trial, 2026-12): a handwritten aside hangs off "healthy",
+     like a note pencilled onto a draft. Borrows the site's two human marks:
+     the shared .ul-hand squiggle (here thinner, under "healthy") and the
+     Caveat hand from the Our Story sign-off. One ink for the whole mark —
+     --accent2, the same blue as the squiggle under "yours" — so it reads as
+     one pen stroke, not UI. It hangs below the sub's last line, so the sub
+     gets bottom padding to hold it clear of the store badges. */
+  .rhero-center .rhero-sub--keep{padding-bottom:34px;}
+  .rhero-anno.ul-hand{white-space:normal;}
+  /* Fallback (set by the script at the end of the page): when "healthy" is
+     not on the sub's last line, e.g. 360px Androids where the sub runs to 4
+     lines, the note would sit on the next line of text, so it is dropped and
+     only the squiggle stays. --anno-shift nudges it left if it would cross
+     the screen edge. */
+  .rhero-sub--keep.anno-off{padding-bottom:0;}
+  .rhero-sub--keep.anno-off .rhero-anno-note{display:none;}
+  .rhero-anno.ul-hand > svg{bottom:-0.16em;height:0.3em;opacity:.85;}
+  .rhero-anno.ul-hand > svg path{stroke-width:2;}
+  .rhero-anno-note{position:absolute;left:calc(38% - var(--anno-shift,0px));top:calc(100% + 3px);display:flex;align-items:flex-end;gap:2px;white-space:nowrap;pointer-events:none;color:var(--accent2);}
+  .rhero-anno-note > svg{position:static;width:20px;height:22px;flex:none;overflow:visible;}
+  .rhero-anno-note > svg path{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-dasharray:0 4;opacity:.85;}
+  .rhero-anno-note span{font-family:"Caveat","Segoe Script","Bradley Hand",cursive;font-weight:600;font-size:clamp(19px,1.5vw,22px);line-height:1;letter-spacing:.01em;transform:translateY(9px) rotate(-3deg);transform-origin:left bottom;}
   .rhero-cta-center{margin-top:28px;}
 
   /* Caption beneath the card wall — matches the hero sub copy so it reads as
@@ -2192,9 +2237,9 @@
       <h1 class="rhero-h"><span class="rhero-accent">Rise each day,</span><span class="rhero-line2">backed by your inner&nbsp;circle.</span></h1>
       <p class="rhero-sub">Plan the daily things you want to stick with.<br>Capture proof when you do.<br>Only your inner circle sees it.</p>
       -->
-      <p class="rhero-kicker">Find consistency, together</p>
+      <p class="rhero-kicker rhero-kicker--rotate"><span class="rhero-kicker-sr">Find consistency, together. Friendly accountability.</span><span class="rk" aria-hidden="true">Find consistency, together</span><span class="rk" aria-hidden="true">Friendly accountability</span></p>
       <h1 class="rhero-h rhero-h--keep">Keep <span class="rhero-shine">each other</span> going.</h1>
-      <p class="rhero-sub rhero-sub--keep">Risers is a private app where you and your inner circle plan the small things that keep you healthy, share your daily wins with photos, and celebrate together.</p>
+      <p class="rhero-sub rhero-sub--keep">Risers is a private app where you and your inner circle plan the small things that keep you <span class="rhero-anno ul-hand">healthy<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 44 5, 88 12, 132 8 C 176 4, 218 12, 260 8 C 277 6, 290 10, 298 8"/></svg><span class="rhero-anno-note" aria-hidden="true"><svg viewBox="0 0 20 22"><path d="M2 1 C 2 11, 7 18, 17 19"/></svg><span>like fitness, nutrition or hobbies</span></span></span>, and share wins with photos.</p>
       <div class="rhero-cta-center">
         <!-- LIVE (assets/launch.js → live): phones see their own store, desktop both -->
         <div class="when-live">
@@ -5271,4 +5316,22 @@ shareCopyBtn.addEventListener('click', async () => {
 
 // Honest social proof: show the real signup total if the counter is seeded.
 fetchTotal().then(renderTotal);
+</script>
+
+<script>
+/* Hero margin note: keep it only where it has room (see .anno-off CSS). */
+(function(){
+  var sub=document.querySelector('.rhero-sub--keep'), word=sub&&sub.querySelector('.rhero-anno'), note=word&&word.querySelector('.rhero-anno-note');
+  if(!note) return;
+  function fit(){
+    sub.classList.remove('anno-off'); sub.style.removeProperty('--anno-shift');
+    var cs=getComputedStyle(sub), lh=parseFloat(cs.lineHeight)||24;
+    var textBottom=sub.getBoundingClientRect().bottom-parseFloat(cs.paddingBottom);
+    if(word.getBoundingClientRect().bottom < textBottom-lh/2){ sub.classList.add('anno-off'); return; }
+    var over=note.getBoundingClientRect().right-(document.documentElement.clientWidth-12);
+    if(over>0) sub.style.setProperty('--anno-shift', Math.ceil(over)+'px');
+  }
+  fit(); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fit);
+  var t; addEventListener('resize',function(){clearTimeout(t);t=setTimeout(fit,100);});
+})();
 </script>
