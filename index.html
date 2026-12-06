@@ -401,7 +401,7 @@
   /* Scene 3 — celebration. A model of the real app's *completed friend card*
      (lib/widgets/expandable_task_card.dart on top of task_card_shell.dart),
      not a generic social post. Same stacking order as the app — poster +
-     time pill → title → repeat → 3:4 proof → Flex/Comment pills → comment
+     time pill → title → repeat → 3:4 proof → Like/Comment pills → comment
      preview — except the poster (avatar + name, sized like the feed's
      per-person header in feed_screen.dart) rides inside the card here: the
      scene shows one card on its own, with no section header to sit under.
@@ -415,6 +415,29 @@
      graphics only owe 3:1 and already clear it. The app itself fails AA on
      these same two inks; when theme.dart is fixed, re-sync to it. */
   .loop-feed-scene{width:288px;}
+  .loop-feed-scene.has-rail{width:326px;}
+  /* Timeline gutter (TimelineMarker + ReactionRail): 32px wide, check marker
+     on top, the connector line behind the tiles, 6px to the card. Tiles are
+     3:4, r8, white under a 1.5px #5B60F0 stroke drawn in front, soft shadow.
+     The dashed "+" is filled with the page so the line never shows through. */
+  .loop-feed-row{display:flex;align-items:flex-start;gap:6px;}
+  .loop-feed-row .loop-feed-halo{flex:1;min-width:0;}
+  .loop-rail{position:relative;width:32px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;padding-top:4px;}
+  .loop-rail::before{content:"";position:absolute;left:15px;top:28px;bottom:8px;width:2px;background:rgba(255,255,255,.12);}
+  #site.light .loop-rail::before{background:#E3E1DA;}
+  .loop-rail-marker{position:relative;display:block;}
+  .loop-rail-tiles{position:relative;display:flex;flex-direction:column;gap:8px;margin-top:12px;}
+  .loop-rail-tile,.loop-rail-add,.loop-rail-more{width:32px;aspect-ratio:3/4;border-radius:8px;box-sizing:border-box;}
+  .loop-rail-tile{position:relative;overflow:hidden;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.22);}
+  .loop-rail-tile::after{content:"";position:absolute;inset:0;border:1.5px solid #5B60F0;border-radius:8px;}
+  .loop-rail-tile img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.45);}
+  .loop-rail-more{display:flex;align-items:center;justify-content:center;background:#CFD1FF;color:#292D91;font-size:11px;font-weight:700;}
+  .loop-rail-add{display:flex;align-items:center;justify-content:center;background:var(--bg);border:1.5px dashed rgba(255,255,255,.28);color:#8E91A3;font-size:14px;line-height:1;}
+  #site.light .loop-rail-add{border-color:#A9A69C;color:#8E8E8E;}
+  /* GIF comment: the newest plays under its line, inside 128x72, r10. */
+  .ftask-gifnote{color:#6B6E85;font-weight:600;}
+  .ftask-gif{margin:6px 0 2px;display:inline-block;vertical-align:top;}
+  .ftask-gif video,.ftask-gif img{display:block;max-width:128px;max-height:72px;width:auto;height:auto;border-radius:10px;background:#EDEDF5;}
   .ftask-who{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
   .loop-feed-av{width:32px;height:32px;border-radius:50%;overflow:hidden;background:#CFD1FF;flex-shrink:0;}
   .loop-feed-av img{width:100%;height:100%;object-fit:cover;display:block;}
@@ -431,7 +454,7 @@
   .ftask-repeat svg{display:block;flex-shrink:0;}
   .ftask-media{margin-top:8px;aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:#EDEDF5;}
   .ftask-media img{width:100%;height:100%;object-fit:cover;display:block;}
-  /* Flex + Comment pills — FlexPillButton / CommentPillButton: 40px tall,
+  /* Like + Comment pills — FlexPillButton / CommentPillButton: 40px tall,
      3px border, r9, 22px icon + count + a 22px avatar stack overlapped by 9. */
   .ftask-pills{margin-top:10px;display:flex;gap:12px;}
   .app-pill{display:inline-flex;align-items:center;gap:4px;height:40px;padding:0 10px;border-radius:9px;border:3px solid #E9E9E9;background:transparent;}
@@ -2549,7 +2572,7 @@
             <button class="loop-step" type="button" role="tab" aria-selected="false" data-step="2">
               <span class="loop-step-n">03</span>
               <span class="loop-step-title">Celebrate Consistently, Together</span>
-              <span class="loop-step-sub">Your circle sees your proof, and you’ll see theirs throughout the day. As you flex and comment, you create the positive and energized space to build momentum into the next.</span>
+              <span class="loop-step-sub">Your circle sees your proof, and you’ll see theirs throughout the day. As you like and comment, you create the positive and energized space to build momentum into the next.</span>
             </button>
           </div>
         </div>
@@ -3976,11 +3999,13 @@ function toggleMode() {
   // Scene 3 borrows the app's own icon set so the celebration card reads as a
   // screenshot rather than a lookalike: the time pill's clock and the repeat
   // row in #6F75FF / #8A8DA8 (TimePill + ExpandableTaskCard._buildBody), and
-  // the arm + bubble straight out of assets/images/ic_flex_full.svg and
-  // ic_comment_full.svg — the same arm the proof wall's flex pill uses.
+  // the heart + bubble straight out of assets/images/ic_heart_full.svg and
+  // ic_comment_full.svg — the same heart the proof wall's like pill uses.
+  // Flex became Like in the app on 2026-12-04 (a heart, not the bicep); the
+  // data keeps the old flex names, like the app's own fields do.
   // AppIcons.repeat (solar refresh-bold), in the line's meta ink
   const repeatMetaSVG = '<svg width="14" height="14" viewBox="-0.9 -0.9 25.8 25.8" fill="currentColor"><path d="M12.0789 2.25C7.2854 2.25 3.34478 5.913 2.96055 10.5833H2.00002C1.69614 10.5833 1.42229 10.7667 1.30655 11.0477C1.19081 11.3287 1.25606 11.6517 1.47178 11.8657L3.15159 13.5324C3.444 13.8225 3.91567 13.8225 4.20808 13.5324L5.88789 11.8657C6.10361 11.6517 6.16886 11.3287 6.05312 11.0477C5.93738 10.7667 5.66353 10.5833 5.35965 10.5833H4.4668C4.84652 6.75167 8.10479 3.75 12.0789 3.75C14.8484 3.75 17.2727 5.20845 18.6156 7.39279C18.8325 7.74565 19.2944 7.85585 19.6473 7.63892C20.0002 7.42199 20.1104 6.96007 19.8934 6.60721C18.2871 3.99427 15.3873 2.25 12.0789 2.25Z"/><path d="M20.8411 10.4666C20.549 10.1778 20.0789 10.1778 19.7867 10.4666L18.1005 12.1333C17.8841 12.3471 17.8184 12.6703 17.9339 12.9517C18.0495 13.233 18.3235 13.4167 18.6277 13.4167H19.5268C19.1455 17.2462 15.8759 20.25 11.8828 20.25C9.10026 20.25 6.66586 18.7903 5.31796 16.6061C5.10042 16.2536 4.63833 16.1442 4.28583 16.3618C3.93334 16.5793 3.82393 17.0414 4.04146 17.3939C5.65407 20.007 8.56406 21.75 11.8828 21.75C16.6906 21.75 20.6475 18.0892 21.0331 13.4167H22.0002C22.3043 13.4167 22.5783 13.233 22.6939 12.9517C22.8095 12.6703 22.7437 12.3471 22.5274 12.1333L20.8411 10.4666Z"/></svg>';
-  const flexFullSVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M10.0646 9.43626C9.9692 9.48397 7.97046 14.6426 8.20904 14.4518C8.44762 14.2609 9.7712 13.7205 10.8334 13.736C11.8418 13.7507 13.3146 14.4518 13.3146 14.4518C13.3146 14.4518 14.4486 13.5697 15.0801 13.3066C16.082 12.8891 17.1923 12.6468 18.2771 12.6863C18.9928 12.7124 19.8244 12.8732 20.5674 13.3066C21.14 13.6406 21.6143 14.1414 21.808 14.6903C22.0943 15.5015 22.1842 16.2355 21.8981 17.5002C21.6017 18.8108 21.0381 19.5229 19.9895 20.3632C18.9308 21.2114 18.1763 21.3652 16.7448 21.6992C15.3134 22.0332 13.1828 22.101 10.9235 21.8423C9.15843 21.6403 7.67884 21.2698 6.48595 20.8403C5.29306 20.4109 3.0027 18.884 3.0027 18.884C3.0027 18.884 2.19149 18.216 2.09611 17.5002C2.00073 16.7845 2.09609 16.4505 2.09611 15.7347C2.09612 15.019 2.43966 13.116 3.0027 11.5357C3.70249 9.57166 4.26192 8.47568 5.57935 6.85961C6.81434 5.34466 7.53292 4.29004 9.34889 3.56722C11.1169 2.86348 13.4524 2.85129 14.2159 3.32864C14.9794 3.806 15.2629 4.90993 15.2656 6.04844C15.2706 8.07408 12.7367 10.0088 11.9733 10.0566C11.2098 10.1043 10.1601 9.38854 10.0646 9.43626Z" fill="#6F75FF"/></svg>';
+  const heartFullSVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><g filter="url(#lkh-loop)"><path d="M2 9.1371C2 14 6.01943 16.5914 8.96173 18.9109C10 19.7294 11 20.5 12 20.5C13 20.5 14 19.7294 15.0383 18.9109C17.9806 16.5914 22 14 22 9.1371C22 4.27416 16.4998 0.825464 12 5.50063C7.50016 0.825464 2 4.27416 2 9.1371Z" fill="#6F75FF"/></g><defs><filter id="lkh-loop" x="2" y="3" width="20" height="18.5" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/><feOffset dy="1.43147"/><feGaussianBlur stdDeviation="0.524873"/><feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/><feColorMatrix type="matrix" values="0 0 0 0 0.0509804 0 0 0 0 0 0 0 0 0 1 0 0 0 0.3 0"/><feBlend mode="normal" in2="shape" result="effect1_innerShadow_heart"/></filter></defs></svg>';
   const commentFullSVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M12.5 2.74996C7.66738 2.74996 3.75 6.66734 3.75 11.5C3.74926 12.7892 4.03341 14.0626 4.58213 15.2292L3.76838 19.1991C3.7394 19.3408 3.74603 19.4875 3.78766 19.6261C3.82929 19.7647 3.90463 19.8907 4.00693 19.993C4.10923 20.0953 4.2353 20.1707 4.37386 20.2123C4.51242 20.2539 4.65913 20.2606 4.80088 20.2316L8.77075 19.4178C9.903 19.9516 11.1683 20.2491 12.5 20.2491C17.3326 20.2491 21.25 16.3326 21.25 11.4991C21.25 6.66733 17.3326 2.74908 12.5 2.74908" fill="#6F75FF"/></svg>';
 
   const runIllo = `<svg width="80" height="94" viewBox="0 0 88 104" fill="none">
@@ -4027,28 +4052,29 @@ function toggleMode() {
   const LOOP_EX = {
     mind: { emoji:'📖', name:'Read a Few Pages', time:'9:30 PM', repeat:DAILY,
       photo:PCI+'Read a Few Pages_Dylan.jpg', by:'Dylan', posted:'10:05 PM',
-      flexes:1, flexBy:['Klaudia'],
-      comments:[['Klaudia','what are you reading? 👀']] },
+      flexes:1, flexBy:['Klaudia'], reactions:['Klaudia'],
+      comments:[['Klaudia','what are you reading? 👀','VEsfbW0pBu145PPhOi']] },
     movement: { emoji:'👟', name:'Walk 10,000 Steps', time:'7:00 AM', repeat:DAILY,
       photo:SL+'Walk 10000 Steps_Kyle.JPG', by:'Kyle', posted:'10:10 PM',
       flexes:11, flexBy:['Dylan','Mike','Gisela'], commentCount:7,
-      comments:[['Rachael','whoa ...that\'s a lot! 😮'],['Richard','way to go!'],['Dylan','👏 👏 👏']] },
+      reactions:['Mike','Gisela','Kev','Leila','Sabi','Rachael','Richard'],
+      comments:[['Rachael','whoa ...that\'s a lot! 😮','older'],['Dylan','👏 👏 👏'],['Richard','way to go!','l0MYNedFQt7vUzW1i']] },
     nutrition: { emoji:'🥗', name:'Sunday Meal Prep', time:'5:00 PM', repeat:'Repeats Weekly on Sun',
       photo:SL+'Sunday Meal Prep_Klaudia.jpg', by:'Klaudia', posted:'6:40 PM',
-      flexes:3, flexBy:['Dylan','Mike','Leila'],
-      comments:[['Gisela','save me one 😋'],['Dylan','chef mode 👩‍🍳']] },
+      flexes:3, flexBy:['Dylan','Mike','Leila'], reactions:['Gisela','Mike'],
+      comments:[['Dylan','chef mode 👩‍🍳'],['Gisela','save me one 😋','i1R4m3QGKlGy479tiY']] },
     nature: { emoji:'☀️', name:'Get Morning Sunlight', time:'8:00 AM', repeat:DAILY,
       photo:SL+'Get Morning Sunlight_Vanessa.jpg', by:'Vanessa', posted:'8:25 AM',
-      flexes:4, flexBy:['Dylan','Gisela','Richard'],
-      comments:[['Gisela','so beautiful 😍'],['Richard','what a view!'],['Dylan','☀️☀️☀️']] },
+      flexes:4, flexBy:['Dylan','Gisela','Richard'], reactions:['Richard','Gisela'],
+      comments:[['Gisela','so beautiful 😍'],['Dylan','what a view!'],['Richard','','zhRA0okWxTGiu78uSk']] },
     hobbies: { emoji:'🎸', name:'Play 15 Min of Guitar', time:'7:30 PM', repeat:DAILY,
       photo:PCI+'Pick Up the Guitar_Manny.jpg', by:'Manny', posted:'7:50 PM',
-      flexes:3, flexBy:['Dylan','Kev','Sabi'],
-      comments:[['Kev','play us something next time 🎶'],['Dylan','🤘🤘']] },
+      flexes:3, flexBy:['Dylan','Kev','Sabi'], reactions:['Kev','Sabi','Leila'],
+      comments:[['Dylan','🤘🤘'],['Kev','play us something next time 🎶','sSfxdaLf3tive']] },
     rest: { emoji:'🛏️', name:'In Bed by 10:30', time:'10:30 PM', repeat:DAILY,
       photo:SL+'In Bed by 1030_Klaudia.jpg', by:'Klaudia', posted:'10:24 PM',
-      flexes:1, flexBy:['Dylan'],
-      comments:[['Dylan','the dog beat you to it 😂']] }
+      flexes:1, flexBy:['Dylan'], reactions:['Dylan'],
+      comments:[['Dylan','the dog beat you to it 😂','mkhMTALnrYRLnuoe5P']] }
   };
   function esc(t) { return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
 
@@ -4121,7 +4147,7 @@ function toggleMode() {
   }
 
   // ── SCENE 3 — celebration: the app's completed friend card ──
-  // Kyle posted; you (Dylan) flexed and commented, so both pills render in
+  // Kyle posted; you (Dylan) liked and commented, so both pills render in
   // their active state — filled #CFD1FF with the solid icon, exactly like
   // FlexPillButton/CommentPillButton after a tap.
   function pillAvs(faces) {
@@ -4132,8 +4158,56 @@ function toggleMode() {
       '</span>';
   }
 
+  // Reactions (lib/widgets/reaction_rail.dart): your circle's own photos and
+  // GIFs stand down the post's timeline under its check marker, beside the
+  // card, oldest first. At most 5 tiles, a "+N" first taking the oldest; a
+  // dashed "+" ends the rail on a friend's post (never on your own).
+  // OFF until real reaction selfies are collected (Dylan, 2026-12-06): the
+  // avatars below are only stand-ins. Flip SHOW_REACTIONS to bring it back.
+  const SHOW_REACTIONS = false;
+  const markerSVG = '<svg class="loop-rail-marker" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M11.9688 21.9375C17.4743 21.9375 21.9375 17.4743 21.9375 11.9688C21.9375 6.46316 17.4743 2 11.9688 2C6.46316 2 2 6.46316 2 11.9688C2 17.4743 6.46316 21.9375 11.9688 21.9375Z" stroke="#6F75FF" stroke-width="2.0625"/><path d="M11.9688 19.8687C16.3319 19.8687 19.8688 16.3318 19.8688 11.9687C19.8688 7.60568 16.3319 4.06873 11.9688 4.06873C7.6058 4.06873 4.06885 7.60568 4.06885 11.9687C4.06885 16.3318 7.6058 19.8687 11.9688 19.8687Z" fill="#6F75FF"/><path d="M9.21875 11.9688L11.2788 14.0288L15.4087 9.90875" stroke="white" stroke-width="1.375" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function railMarkup(ex) {
+    if (!SHOW_REACTIONS) return '';
+    const all = ex.reactions || [];
+    const MAX = 5;
+    const shown = all.length > MAX ? all.slice(all.length - (MAX - 1)) : all;
+    const more = all.length - shown.length;
+    let tiles = more ? '<div class="loop-rail-more">+' + more + '</div>' : '';
+    tiles += shown.map(function (n) {
+      return '<div class="loop-rail-tile"><img src="' + AV + FACE[n] + '" alt="' + n + '\'s reaction" loading="lazy" decoding="async"></div>';
+    }).join('');
+    if (ex.by !== 'Dylan') tiles += '<div class="loop-rail-add" aria-hidden="true">+</div>';
+    return '<div class="loop-rail">' + markerSVG + '<div class="loop-rail-tiles">' + tiles + '</div></div>';
+  }
+
+  // GIF comments (comment_preview_strip.dart): only the NEWEST GIF plays,
+  // under its line, inside 128x72; an older GIF on the same card says so in
+  // words ("· GIF", or "sent a GIF" when there are no words).
+  // A comment's third item is its GIPHY id (Dylan's picks, 2026-12-06),
+  // hotlinked like the app does: the 200px-tall MP4, silent and looping,
+  // its still frame under Reduce Motion. Senders are spread across the
+  // circle, so it isn't always Dylan.
+  const gifStill = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function gifMarkup(id) {
+    const base = 'https://media.giphy.com/media/' + id + '/';
+    return gifStill
+      ? '<img src="' + base + '200_s.gif" alt="" loading="lazy" decoding="async">'
+      : '<video src="' + base + '200.mp4" poster="' + base + '200_s.gif" autoplay muted loop playsinline preload="metadata"></video>';
+  }
+  function commentLines(ex) {
+    let playing = -1;
+    ex.comments.forEach(function (c, i) { if (c[2]) playing = i; });
+    return ex.comments.map(function (c, i) {
+      const gifNote = c[2] && i !== playing ? '<span class="ftask-gifnote">' + (c[1] ? ' · GIF' : 'sent a GIF') + '</span>' : '';
+      return '<div class="ftask-cline"><b>' + c[0] + ':</b> ' + esc(c[1]) + gifNote + '</div>' +
+        (i === playing ? '<div class="ftask-gif" role="img" aria-label="GIF from ' + c[0] + '">' + gifMarkup(c[2]) + '</div>' : '');
+    }).join('');
+  }
+
   function renderFeed(ex) {
+  document.getElementById('loop-feed-scene').classList.toggle('has-rail', SHOW_REACTIONS);
   document.getElementById('loop-feed-scene').innerHTML = (
+    '<div class="loop-feed-row">' + railMarkup(ex) +
     '<div class="loop-feed-halo">' +
       '<div class="loop-feed-card">' +
         // Poster identity leads the card, left of the time pill, so the card
@@ -4149,17 +4223,16 @@ function toggleMode() {
           '<img src="' + esc(ex.photo) + '" alt="' + ex.by + '\'s proof for ' + esc(ex.name) + '" loading="lazy" decoding="async">' +
         '</div>' +
         '<div class="ftask-pills">' +
-          '<div class="app-pill is-active">' + flexFullSVG + '<span class="app-pill-n">' + ex.flexes + '</span>' +
+          '<div class="app-pill is-active">' + heartFullSVG + '<span class="app-pill-n">' + ex.flexes + '</span>' +
             pillAvs(ex.flexBy.map(function (n) { return FACE[n]; })) + '</div>' +
           '<div class="app-pill is-active">' + commentFullSVG + '<span class="app-pill-n">' + (ex.commentCount || ex.comments.length) + '</span>' +
             pillAvs(ex.comments.map(function (c) { return FACE[c[0]]; })) + '</div>' +
         '</div>' +
         '<div class="ftask-comments">' +
-          ex.comments.map(function (c) {
-            return '<div class="ftask-cline"><b>' + c[0] + ':</b> ' + esc(c[1]) + '</div>';
-          }).join('') +
+          commentLines(ex) +
         '</div>' +
       '</div>' +
+    '</div>' +
     '</div>'
   );
   }
@@ -4480,7 +4553,7 @@ function toggleMode() {
     poster.innerHTML = '<img src="' + AV + plan.by + '" alt="" loading="lazy" decoding="async">';
     proof.appendChild(poster);
 
-    // flex reactions — compact echo of the app's FlexPillButton (arm icon in a
+    // likes — compact echo of the app's FlexPillButton (heart icon in a
     // rounded rect + count + flexer avatars): proof posted → the circle cheers.
     // one avatar per flex, drawn from the circle, never the poster themselves
     const flexFaces = [];
@@ -4488,11 +4561,11 @@ function toggleMode() {
       const f = FACES[(i * 3 + k) % FACES.length];
       if (f !== plan.by) flexFaces.push(f);
     }
-    const flexArm = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M10.0646 9.43626C9.9692 9.48397 7.97046 14.6426 8.20904 14.4518C8.44762 14.2609 9.7712 13.7205 10.8334 13.736C11.8418 13.7507 13.3146 14.4518 13.3146 14.4518C13.3146 14.4518 14.4486 13.5697 15.0801 13.3066C16.082 12.8891 17.1923 12.6468 18.2771 12.6863C18.9928 12.7124 19.8244 12.8732 20.5674 13.3066C21.14 13.6406 21.6143 14.1414 21.808 14.6903C22.0943 15.5015 22.1842 16.2355 21.8981 17.5002C21.6017 18.8108 21.0381 19.5229 19.9895 20.3632C18.9308 21.2114 18.1763 21.3652 16.7448 21.6992C15.3134 22.0332 13.1828 22.101 10.9235 21.8423C9.15843 21.6403 7.67884 21.2698 6.48595 20.8403C5.29306 20.4109 3.0027 18.884 3.0027 18.884C3.0027 18.884 2.19149 18.216 2.09611 17.5002C2.00073 16.7845 2.09609 16.4505 2.09611 15.7347C2.09612 15.019 2.43966 13.116 3.0027 11.5357C3.70249 9.57166 4.26192 8.47568 5.57935 6.85961C6.81434 5.34466 7.53292 4.29004 9.34889 3.56722C11.1169 2.86348 13.4524 2.85129 14.2159 3.32864C14.9794 3.806 15.2629 4.90993 15.2656 6.04844C15.2706 8.07408 12.7367 10.0088 11.9733 10.0566C11.2098 10.1043 10.1601 9.38854 10.0646 9.43626Z" fill="#7C82FF"/></svg>';
+    const likeHeart = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><g filter="url(#lkh-wall)"><path d="M2 9.1371C2 14 6.01943 16.5914 8.96173 18.9109C10 19.7294 11 20.5 12 20.5C13 20.5 14 19.7294 15.0383 18.9109C17.9806 16.5914 22 14 22 9.1371C22 4.27416 16.4998 0.825464 12 5.50063C7.50016 0.825464 2 4.27416 2 9.1371Z" fill="#7C82FF"/></g><defs><filter id="lkh-wall" x="2" y="3" width="20" height="18.5" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/><feOffset dy="1.43147"/><feGaussianBlur stdDeviation="0.524873"/><feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/><feColorMatrix type="matrix" values="0 0 0 0 0.0509804 0 0 0 0 0 0 0 0 0 1 0 0 0 0.3 0"/><feBlend mode="normal" in2="shape" result="effect1_innerShadow_heart"/></filter></defs></svg>';
     const flex = document.createElement('div');
     flex.className = 'cwall-flex';
     flex.setAttribute('aria-hidden', 'true');
-    flex.innerHTML = flexArm +
+    flex.innerHTML = likeHeart +
       '<span class="cwall-flex-avs">' +
       flexFaces.map(f => '<span><img src="' + AV + f + '" alt="" loading="lazy" decoding="async"></span>').join('') +
       '</span>';
