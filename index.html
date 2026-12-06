@@ -418,6 +418,7 @@
   .ftask-who{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
   .loop-feed-av{width:32px;height:32px;border-radius:50%;overflow:hidden;background:#CFD1FF;flex-shrink:0;}
   .loop-feed-av img{width:100%;height:100%;object-fit:cover;display:block;}
+  .loop-feed-av.is-you{box-shadow:0 0 0 2px #5B52E8;}
   .loop-feed-name{font-size:14px;font-weight:700;color:#1C1C1C;letter-spacing:-.2px;margin-right:2px;}
   /* Completed cards wear a soft halo instead of a shadow (TaskCardShell.useHalo). */
   .loop-feed-halo{background:#E6E7FF;border-radius:20px;padding:4px;}
@@ -2514,8 +2515,14 @@
       ideas.forEach(function(li){ li.hidden = on.length>0 && on.indexOf(li.dataset.d)<0; });
       cloud.classList.remove('is-swapping'); void cloud.offsetWidth; cloud.classList.add('is-swapping');
     }
+    /* Pressed domains in tap order; the newest leads How Risers Works below. */
+    var recent=[];
     cards.forEach(function(c){ c.addEventListener('click',function(){
-      c.setAttribute('aria-pressed', c.getAttribute('aria-pressed')==='true' ? 'false' : 'true'); apply();
+      var on = c.getAttribute('aria-pressed')!=='true';
+      c.setAttribute('aria-pressed', on ? 'true' : 'false'); apply();
+      recent=recent.filter(function(d){return d!==c.dataset.d;}); if(on) recent.push(c.dataset.d);
+      window.__risersDomain = recent.length ? recent[recent.length-1] : null;
+      document.dispatchEvent(new CustomEvent('risers:domain',{detail:{domain:window.__risersDomain}}));
     }); });
   })();
   </script>
@@ -4001,24 +4008,49 @@ function toggleMode() {
   // Same backers, same order on every card — in practice your inner circle is
   // the same handful of people day after day.
   const stackBackers = [AV+'Partner_Klaudia.png', AV+'Family_Kyle.png', AV+'Crew_Leila.png'];
-  const stackCards = [
-    {
-      emoji:'👟', name:'Walk 10,000 Steps', time:'7:00 AM',
-      repeat:'Repeats Daily, until Dec 31, 2026',
-      viewers:stackBackers,
-      cls:'loop-card-front'
-    },
-    {
-      emoji:'🥗', name:'Sunday meal prep', time:'5:00 PM',
-      viewers:stackBackers,
-      cls:'loop-card-mid'
-    },
-    {
-      emoji:'💪', name:'Close activity rings', time:'All Day',
-      viewers:stackBackers,
-      cls:'loop-card-back'
-    }
-  ];
+
+  // Circle sizes vary on purpose: Mind and Rest are partner-only (1 flex,
+  // 1 comment), Movement is a big family group (11 flexes, 7 comments, the
+  // card shows the latest 3), the rest sit at a typical 3–4.
+  // One example per domain. The domain card tapped last (above, in "What
+  // are you trying to stick with?") picks which one leads all three scenes;
+  // nothing tapped = Read a Few Pages. The two cards behind the front one
+  // are the next two in LOOP_ORDER, so the stack never repeats itself.
+  const SL = 'assets/Simple Loop Section Images/';
+  const PCI = 'assets/Proof Carousel/';
+  const FACE = { Dylan:'MainUser_Dylan.png', Klaudia:'Partner_Klaudia.png', Kyle:'Family_Kyle.png',
+    Leila:'Crew_Leila.png', Rachael:'Family_Rachael.png', Richard:'Family_Richard.png',
+    Mike:'Family_Mike.png', Gisela:'Family_Gisela.png', Manny:'Crew_Manny.png', Kev:'Crew_Kev.png',
+    Sabi:'Crew_Sabi.png', Vanessa:'Family_Vanessa.png' };
+  const DAILY = 'Repeats Daily, until Dec 31, 2026';
+  const LOOP_ORDER = ['mind','movement','nutrition','nature','hobbies','rest'];
+  const LOOP_EX = {
+    mind: { emoji:'📖', name:'Read a Few Pages', time:'9:30 PM', repeat:DAILY,
+      photo:PCI+'Read a Few Pages_Dylan.jpg', by:'Dylan', posted:'10:05 PM',
+      flexes:1, flexBy:['Klaudia'],
+      comments:[['Klaudia','what are you reading? 👀']] },
+    movement: { emoji:'👟', name:'Walk 10,000 Steps', time:'7:00 AM', repeat:DAILY,
+      photo:SL+'Walk 10000 Steps_Kyle.JPG', by:'Kyle', posted:'10:10 PM',
+      flexes:11, flexBy:['Dylan','Mike','Gisela'], commentCount:7,
+      comments:[['Rachael','whoa ...that\'s a lot! 😮'],['Richard','way to go!'],['Dylan','👏 👏 👏']] },
+    nutrition: { emoji:'🥗', name:'Sunday Meal Prep', time:'5:00 PM', repeat:'Repeats Weekly on Sun',
+      photo:SL+'Sunday Meal Prep_Klaudia.jpg', by:'Klaudia', posted:'6:40 PM',
+      flexes:3, flexBy:['Dylan','Mike','Leila'],
+      comments:[['Gisela','save me one 😋'],['Dylan','chef mode 👩‍🍳']] },
+    nature: { emoji:'☀️', name:'Get Morning Sunlight', time:'8:00 AM', repeat:DAILY,
+      photo:SL+'Get Morning Sunlight_Vanessa.jpg', by:'Vanessa', posted:'8:25 AM',
+      flexes:4, flexBy:['Dylan','Gisela','Richard'],
+      comments:[['Gisela','so beautiful 😍'],['Richard','what a view!'],['Dylan','☀️☀️☀️']] },
+    hobbies: { emoji:'🎸', name:'Play 15 Min of Guitar', time:'7:30 PM', repeat:DAILY,
+      photo:PCI+'Pick Up the Guitar_Manny.jpg', by:'Manny', posted:'7:50 PM',
+      flexes:3, flexBy:['Dylan','Kev','Sabi'],
+      comments:[['Kev','play us something next time 🎶'],['Dylan','🤘🤘']] },
+    rest: { emoji:'🛏️', name:'In Bed by 10:30', time:'10:30 PM', repeat:DAILY,
+      photo:SL+'In Bed by 1030_Klaudia.jpg', by:'Klaudia', posted:'10:24 PM',
+      flexes:1, flexBy:['Dylan'],
+      comments:[['Dylan','the dog beat you to it 😂']] }
+  };
+  function esc(t) { return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
 
   function avMarkup(src) {
     var you = src.indexOf('MainUser_Dylan') !== -1 ? ' is-you' : '';
@@ -4044,8 +4076,18 @@ function toggleMode() {
   }
 
   // Render stack back→front so DOM order matches z-index visuals (back first).
-  document.getElementById('loop-cardstack').innerHTML =
-    [stackCards[2], stackCards[1], stackCards[0]].map(buildStackCard).join('');
+  function renderStack(key) {
+    const i = LOOP_ORDER.indexOf(key);
+    const at = function (n) { return LOOP_EX[LOOP_ORDER[(i + n) % LOOP_ORDER.length]]; };
+    const front = at(0), mid = at(1), back = at(2);
+    const stackCards = [
+      { emoji:front.emoji, name:esc(front.name), time:front.time, repeat:front.repeat, viewers:stackBackers, cls:'loop-card-front' },
+      { emoji:mid.emoji,   name:esc(mid.name),   time:mid.time,   viewers:stackBackers, cls:'loop-card-mid' },
+      { emoji:back.emoji,  name:esc(back.name),  time:back.time,  viewers:stackBackers, cls:'loop-card-back' }
+    ];
+    document.getElementById('loop-cardstack').innerHTML =
+      [stackCards[2], stackCards[1], stackCards[0]].map(buildStackCard).join('');
+  }
 
   // ── SCENE 2 — the capture moment ──
   // The task you're proving sits in the camera's selector box above the
@@ -4053,15 +4095,16 @@ function toggleMode() {
   // pieces are the camera_screen ones (TaskSelectorCard + capture button),
   // just at this scene's larger scale; the gradient id is scoped to the
   // scene so it can't collide with the proof section's own shutter.
+  function renderCapture(ex) {
   document.getElementById('loop-capture').innerHTML = (
     '<div class="loop-cap-task">' +
-      '<span class="loop-cap-task-name">👟 Walk 10,000 Steps</span>' +
+      '<span class="loop-cap-task-name">' + ex.emoji + ' ' + esc(ex.name) + '</span>' +
       '<span class="loop-cap-task-x">' +
         '<svg viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12ZM8.96963 8.96965C9.26252 8.67676 9.73739 8.67676 10.0303 8.96965L12 10.9393L13.9696 8.96967C14.2625 8.67678 14.7374 8.67678 15.0303 8.96967C15.3232 9.26256 15.3232 9.73744 15.0303 10.0303L13.0606 12L15.0303 13.9696C15.3232 14.2625 15.3232 14.7374 15.0303 15.0303C14.7374 15.3232 14.2625 15.3232 13.9696 15.0303L12 13.0607L10.0303 15.0303C9.73742 15.3232 9.26254 15.3232 8.96965 15.0303C8.67676 14.7374 8.67676 14.2625 8.96965 13.9697L10.9393 12L8.96963 10.0303C8.67673 9.73742 8.67673 9.26254 8.96963 8.96965Z"/></svg>' +
       '</span>' +
     '</div>' +
     '<div class="loop-cap-vf">' +
-      '<img class="pc-photo" src="assets/Simple Loop Section Images/Walk 10000 Steps_Kyle.JPG" alt="Walk 10,000 Steps in the viewfinder" loading="lazy" decoding="async" onerror="this.style.display=\'none\'">' +
+      '<img class="pc-photo" src="' + esc(ex.photo) + '" alt="' + esc(ex.name) + ' in the viewfinder" loading="lazy" decoding="async" onerror="this.style.display=\'none\'">' +
     '</div>' +
     '<div class="loop-cap-shutter">' +
       '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
@@ -4075,6 +4118,7 @@ function toggleMode() {
       '</svg>' +
     '</div>'
   );
+  }
 
   // ── SCENE 3 — celebration: the app's completed friend card ──
   // Kyle posted; you (Dylan) flexed and commented, so both pills render in
@@ -4088,35 +4132,52 @@ function toggleMode() {
       '</span>';
   }
 
+  function renderFeed(ex) {
   document.getElementById('loop-feed-scene').innerHTML = (
     '<div class="loop-feed-halo">' +
       '<div class="loop-feed-card">' +
         // Poster identity leads the card, left of the time pill, so the card
         // stands on its own outside the feed's per-person section header.
         '<div class="ftask-who">' +
-          '<div class="loop-feed-av"><img src="' + AV + 'Family_Kyle.png" alt="" loading="lazy" decoding="async"></div>' +
-          '<div class="loop-feed-name">Kyle</div>' +
-          '<div class="ftask-when">10:10 PM</div>' +
+          '<div class="loop-feed-av' + (ex.by === 'Dylan' ? ' is-you' : '') + '"><img src="' + AV + FACE[ex.by] + '" alt="" loading="lazy" decoding="async"></div>' +
+          '<div class="loop-feed-name">' + ex.by + '</div>' +
+          '<div class="ftask-when">' + ex.posted + '</div>' +
         '</div>' +
-        '<div class="ftask-title">👟 Walk 10,000 Steps</div>' +
-        '<div class="ftask-repeat">' + repeatMetaSVG + 'Repeats Daily, until Dec 31, 2026</div>' +
+        '<div class="ftask-title">' + ex.emoji + ' ' + esc(ex.name) + '</div>' +
+        '<div class="ftask-repeat">' + repeatMetaSVG + ex.repeat + '</div>' +
         '<div class="ftask-media">' +
-          '<img src="assets/Simple Loop Section Images/Walk 10000 Steps_Kyle.JPG" alt="Kyle\'s proof for Walk 10,000 Steps" loading="lazy" decoding="async">' +
+          '<img src="' + esc(ex.photo) + '" alt="' + ex.by + '\'s proof for ' + esc(ex.name) + '" loading="lazy" decoding="async">' +
         '</div>' +
         '<div class="ftask-pills">' +
-          '<div class="app-pill is-active">' + flexFullSVG + '<span class="app-pill-n">5</span>' +
-            pillAvs(['MainUser_Dylan.png', 'Family_Mike.png', 'Family_Gisela.png']) + '</div>' +
-          '<div class="app-pill is-active">' + commentFullSVG + '<span class="app-pill-n">3</span>' +
-            pillAvs(['MainUser_Dylan.png', 'Family_Richard.png', 'Family_Rachael.png']) + '</div>' +
+          '<div class="app-pill is-active">' + flexFullSVG + '<span class="app-pill-n">' + ex.flexes + '</span>' +
+            pillAvs(ex.flexBy.map(function (n) { return FACE[n]; })) + '</div>' +
+          '<div class="app-pill is-active">' + commentFullSVG + '<span class="app-pill-n">' + (ex.commentCount || ex.comments.length) + '</span>' +
+            pillAvs(ex.comments.map(function (c) { return FACE[c[0]]; })) + '</div>' +
         '</div>' +
         '<div class="ftask-comments">' +
-          '<div class="ftask-cline"><b>Rachael:</b> whoa ...that\'s a lot! 😮</div>' +
-          '<div class="ftask-cline"><b>Richard:</b> way to go!</div>' +
-          '<div class="ftask-cline"><b>Dylan:</b> 👏 👏 👏</div>' +
+          ex.comments.map(function (c) {
+            return '<div class="ftask-cline"><b>' + c[0] + ':</b> ' + esc(c[1]) + '</div>';
+          }).join('') +
         '</div>' +
       '</div>' +
     '</div>'
   );
+  }
+
+  // Render the default, then follow the domain cards: the card tapped last
+  // (and still pressed) leads; un-pressing them all falls back to Mind.
+  let loopKey = null;
+  function renderLoop(key) {
+    key = LOOP_EX[key] ? key : 'mind';
+    if (key === loopKey) return;
+    loopKey = key;
+    renderStack(key);
+    renderCapture(LOOP_EX[key]);
+    renderFeed(LOOP_EX[key]);
+  }
+  renderLoop(window.__risersDomain);
+  document.addEventListener('risers:domain', function (e) { renderLoop(e.detail && e.detail.domain); });
+
 
   // ── Anchor-driven active step + soft scroll-snap ──
   // The user's eye locks to the vertical center of the sticky nav on the
