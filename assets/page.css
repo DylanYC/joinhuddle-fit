@@ -165,3 +165,8 @@
    and display:none there still applies. */
 @media (max-width:1020px){ .nav-links{position:static;transform:none;gap:20px;} }
 @media (max-width:860px){ .nav-links{gap:16px;font-size:13.5px;} }
+
+/* Instagram icon at the end of the footer links: flat glyph in the link colour. */
+.flinks{align-items:center;}
+.flinks .fig{display:inline-flex;align-items:center;}
+.flinks .fig svg{display:block;}

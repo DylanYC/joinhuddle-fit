@@ -615,3 +615,8 @@ body {
   /* Future hook — currently nothing CSS-side needs to change because all
      motion lives on the canvas, where the painter respects the same flag. */
 }
+
+/* Instagram icon at the end of the footer links. */
+.why-footer-links { align-items: center; }
+.why-footer-links .fig { display: inline-flex; align-items: center; }
+.why-footer-links .fig svg { display: block; width: 16px; height: 16px; }
