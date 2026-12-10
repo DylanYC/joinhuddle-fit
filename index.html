@@ -817,6 +817,10 @@
     border:1.5px solid #fff;background:#CFD1FF;margin-left:-10px;box-sizing:border-box;}
   .climb-av:first-child{margin-left:0;}
   .climb-av img{width:100%;height:100%;object-fit:cover;display:block;}
+  /* "New" tag on the Summit Treats line: the card's own summit-gold badge. */
+  .climb-new{display:inline-block;vertical-align:1px;margin-right:7px;padding:2px 7px;border-radius:999px;
+    background:var(--summit-badge-bg);border:0.8px solid rgba(232,197,71,0.5);color:var(--summit-badge-text);
+    font-size:10px;font-weight:800;letter-spacing:.8px;line-height:1.3;text-transform:uppercase;}
   .climb-caption{margin:26px auto 0;max-width:460px;font-size:13.5px;color:var(--text3);line-height:1.6;}
   @media (prefers-reduced-motion: reduce){ .climb-summit-lbl{animation:none;} }
   @media (max-width:980px){ .climb-sec{padding:52px 24px 32px;} }
@@ -3032,7 +3036,7 @@
           </div>
           <div class="climb-graph-wrap">
             <canvas class="climb-graph" id="climb-graph" role="img"
-              aria-label="A finished climb: June 2026, 19 of 15 days, summit reached. The mountain ridge is drawn from the month's own day-by-day score."></canvas>
+              aria-label="A finished climb: June 2026, 19 of 15 days, summit reached. The mountain ridge is drawn from the month's own day-by-day score, and the summit treat, Sushi night, floats in the sky above it."></canvas>
             <span class="climb-summit-lbl" id="climb-summit-lbl">The Summit</span>
           </div>
           <div class="climb-summiters">
@@ -3047,6 +3051,7 @@
       </div>
     </div>
     <p class="climb-caption" style="max-width:520px;">Every climb is uniquely <em>yours</em>. The ridgeline is your own month, plotted day by day; post to rise and miss to slip. The higher you rise, the better the view.</p>
+    <p class="climb-caption" style="max-width:520px;margin-top:12px;"><span class="climb-new">New</span><b>The Summit Treat.</b> Pick a treat that you earn by reaching the summit, like 🍣 Sushi night, 🛍️ Shopping spree, or anything else you can think of.<br/>(<b>Joint Treats</b>, earned with a friend, coming soon.)</p>
   </section>
 
   <!-- 6. WAITLIST SECTION -->
@@ -4907,7 +4912,10 @@ function toggleMode() {
   const DOT_R = 3.2;
   const W = 320;                                   // app-native graph width
   const peace = Math.min(1, Math.max(0, (SCORE - TARGET) / (DIM - TARGET)));
-  const skyExtra = SKY_MIN + (SKY_MAX - SKY_MIN) * peace;
+  // A summit treat on stage gets its own room in the sky, as in the app
+  // (_ClimbGraphPainter.treatSummitSkyRoom).
+  const TREAT_SKY_ROOM = 84;
+  const skyExtra = SKY_MIN + (SKY_MAX - SKY_MIN) * peace + TREAT_SKY_ROOM;
   const H = CHART_BODY + skyExtra;
   const plotLeft = 6, plotRight = W - 6;
   const plotTop = TOP_PAD + skyExtra;
@@ -5051,6 +5059,11 @@ function toggleMode() {
   const RISE_MS   = 480;      // one thumbnail's climb out from behind the crest
   const POP_MS    = 220;      // one dot landing
   const REVEAL_MS = PLOT_MS + RISE_MS;   // the last thumbnail finishes last
+  // Then the summit treat lifts off the summit line into the sky
+  // (SummitTreatInSky.flight), a beat after the ridge is complete.
+  const TREAT_DELAY = 250, TREAT_FLIGHT = 1800;
+  const TREAT_AT  = REVEAL_MS + TREAT_DELAY;
+  const REVEAL_END = TREAT_AT + TREAT_FLIGHT;
   // Parked depth below the crest, as a share of size. Deep enough that the
   // corners stay hidden where a neighbouring day's crest sits lower.
   const THUMB_HIDE = 0.5;
@@ -5072,7 +5085,7 @@ function toggleMode() {
   const easeBack  = t => 1 + 2.70158 * Math.pow(t-1, 3) + 1.70158 * Math.pow(t-1, 2);
   for (const p of pts) p.at = PLOT_MS * sweepInv((p.day - 1) / (DIM - 1));
 
-  let revMs = 0;              // 0 -> REVEAL_MS, once the card is armed
+  let revMs = 0;              // 0 -> REVEAL_END, once the card is armed
 
   function paintProofRidge(){
     const size = W * THUMB_RATIO, r = size / 2;
@@ -5102,6 +5115,130 @@ function toggleMode() {
     ctx.restore();
   }
 
+
+  /* ---- the summit treat ------------------------------------------------
+     A port of the app's SummitTreatInSky + SummitTreatHalo
+     (summit_treat_mark.dart). The month summited with a treat waiting, so
+     the treat rises off the summit line and floats in the sky as the card's
+     centrepiece: a warm glow, slow rays, a fine gold ring that breathes and
+     three sparkles on a slow orbit. Calm on purpose: no burst, no ripples.
+     The sky and halo are illustration, so their colours are literals.     */
+  const TREAT = { emoji:'🍣', name:'Sushi night' };
+  const HALO_MS = 42000, FLOAT_MS = 5000;
+  const easeInOutCubic = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+  const easeInOut = t => t < .5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2) / 2;
+  const easeOutQ  = t => 1 - (1 - t) * (1 - t);
+  let clockMs = 0;            // wall time while drifting; 0 when held still
+
+  function paintHalo(cx, cy, size, t){
+    const r = size / 2, TWO = Math.PI * 2;
+    const breath = (1 - Math.cos(t * TWO * 12)) / 2;
+    // rays: thin wedges fading outward, one turn per loop
+    ctx.save();
+    ctx.translate(cx, cy); ctx.rotate(t * TWO);
+    const rg = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+    rg.addColorStop(0.18, 'rgba(255,240,190,0.32)');
+    rg.addColorStop(0.5,  'rgba(255,240,190,0.14)');
+    rg.addColorStop(1,    'rgba(255,240,190,0)');
+    ctx.fillStyle = rg;
+    for (let i = 0; i < 20; i++){
+      const a = i * TWO / 20, h = i % 2 ? 0.028 : 0.045;
+      ctx.beginPath(); ctx.moveTo(0, 0);
+      ctx.lineTo(r * Math.cos(a - h), r * Math.sin(a - h));
+      ctx.lineTo(r * Math.cos(a + h), r * Math.sin(a + h));
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+    // glow: soft, warm, breathing a little
+    const gR = r * (0.62 + 0.04 * breath);
+    const gg = ctx.createRadialGradient(cx, cy, 0, cx, cy, gR);
+    gg.addColorStop(0,    'rgba(255,236,160,0.62)');
+    gg.addColorStop(0.38, 'rgba(255,214,110,0.34)');
+    gg.addColorStop(0.72, 'rgba(255,190,90,0.10)');
+    gg.addColorStop(1,    'rgba(255,190,90,0)');
+    ctx.fillStyle = gg;
+    ctx.beginPath(); ctx.arc(cx, cy, gR, 0, TWO); ctx.fill();
+    // ring: fine gold line with a soft bloom of its own
+    const ringR = r * (0.36 + 0.012 * breath);
+    ctx.save();
+    if (canBlur) ctx.filter = 'blur(4px)';
+    ctx.strokeStyle = 'rgba(255,220,120,' + (0.28 + 0.12 * breath) + ')';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(cx, cy, ringR, 0, TWO); ctx.stroke();
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(255,246,210,' + (0.55 + 0.15 * breath) + ')';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(cx, cy, ringR, 0, TWO); ctx.stroke();
+    // sparkles: three, on a slow orbit, each twinkling on its own beat
+    const orbitR = r * 0.56;
+    const starts = [-Math.PI / 2, Math.PI * 0.2, Math.PI * 0.82], sizes = [2.6, 2.1, 1.7];
+    for (let i = 0; i < 3; i++){
+      const a = starts[i] + t * TWO * 3;
+      const px = cx + Math.cos(a) * orbitR, py = cy + Math.sin(a) * orbitR;
+      const tw = (1 - Math.cos(t * TWO * 17 + i * 2.1)) / 2;
+      const sz = sizes[i] * (0.7 + 0.5 * tw);
+      ctx.save();
+      if (canBlur) ctx.filter = 'blur(3px)';
+      ctx.fillStyle = 'rgba(255,230,150,' + (0.35 + 0.5 * tw) + ')';
+      ctx.beginPath(); ctx.arc(px, py, sz * 2.6, 0, TWO); ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = 'rgba(255,255,255,' + (0.4 + 0.6 * tw) + ')';
+      ctx.beginPath(); ctx.arc(px, py, sz, 0, TWO); ctx.fill();
+    }
+  }
+
+  function paintTreat(){
+    if (!TREAT) return;
+    const a = clamp01((revMs - TREAT_AT) / TREAT_FLIGHT);
+    if (a <= 0) return;                       // waits until the ridge is done
+    const h = summitY;
+    // Dialled back ~35% from the app's sizes for the site: a treat, not a boom.
+    const emoji = Math.min(52, Math.max(22, h * 0.27));
+    const halo  = Math.min(170, Math.max(70, emoji * 3.0));
+    const showName = h >= 118;
+    // Higher than the app's 0.42 on the site, so it floats clear of the ridge.
+    const restX = W / 2, restY = h * (showName ? 0.28 : 0.32);
+    // One continuous rise off the summit line, growing the whole way, the
+    // halo opening around it as it climbs; the float joins in as it lands.
+    const travel = easeInOutCubic(a);
+    const pop    = lerp(0.45, 1, easeOut(a));
+    const fadeIn = easeOutQ(clamp01(a / 0.25));
+    const bloom  = easeInOut(clamp01((a - 0.3) / 0.7));
+    const nameIn = easeOutQ(clamp01((a - 0.75) / 0.25));
+    const bob = -3 * travel * (1 - Math.cos((clockMs % FLOAT_MS) / FLOAT_MS * Math.PI * 2)) / 2;
+    const cy = lerp(h - 8, restY, travel);
+
+    if (bloom > 0){
+      ctx.save();
+      ctx.globalAlpha = bloom;
+      paintHalo(restX, restY + bob, halo * lerp(0.4, 1, bloom), (clockMs % HALO_MS) / HALO_MS);
+      ctx.restore();
+    }
+
+    ctx.save();
+    ctx.globalAlpha = fadeIn;
+    ctx.font = (emoji * 0.86 * pop) + 'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.shadowColor = 'rgba(160,90,0,0.25)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4;
+    ctx.fillText(TREAT.emoji, restX, cy + bob);
+    ctx.restore();
+
+    if (showName && nameIn > 0){
+      ctx.save();
+      ctx.globalAlpha = nameIn;
+      ctx.font = '800 10.5px "Bricolage Grotesque", sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const tw = ctx.measureText(TREAT.name).width;
+      const pw = tw + 16, ph = 17;
+      const py = restY + emoji / 2 + 4 + bob;
+      ctx.fillStyle = 'rgba(255,248,220,0.92)';
+      ctx.beginPath(); ctx.roundRect(restX - pw / 2, py, pw, ph, ph / 2); ctx.fill();
+      ctx.fillStyle = '#6B4E00';
+      ctx.fillText(TREAT.name, restX, py + ph / 2 + 0.5);
+      ctx.restore();
+    }
+  }
+
   // driftT: 0..1 over 28s, exactly the app's controller period.
   function paint(driftT){
     ctx.clearRect(0, 0, W, H);
@@ -5123,7 +5260,9 @@ function toggleMode() {
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, W, summitY);
 
-    // --- sun: descends toward the ridge as the climb pushes past summit ---
+    // --- sun: hidden, because the summit treat takes its place in the sky
+    //     (the app's hideSun). Kept for a card without a treat. ---
+    if (!TREAT){
     const sunDay = Math.min(DIM, Math.max(1, Math.round(1 + (DIM - 1) * 0.28)));
     const sunX = xFor(sunDay);
     const fSun = pts[sunDay - 1].score / yMax;
@@ -5137,6 +5276,7 @@ function toggleMode() {
     ctx.restore();
     ctx.fillStyle = mix([255,227,166], [255,126,66], peace, 0.88 + 0.10 * peace);
     ctx.beginPath(); ctx.arc(sunX, sunY, SUN_R, 0, Math.PI*2); ctx.fill();
+    }
 
     // --- drifting atmosphere ---
     const span = W + 60;
@@ -5157,6 +5297,9 @@ function toggleMode() {
 
     // --- the proof ridge: what the month was actually made of ---
     paintProofRidge();
+
+    // --- the summit treat: earned, floating where the sun would be ---
+    paintTreat();
 
     ctx.restore();   // release the sky clip
 
@@ -5241,7 +5384,7 @@ function toggleMode() {
   // Settled before the first paint, not on the first sync() — otherwise a
   // reduced-motion visitor gets one frame of empty graph before it fills in,
   // which is the one thing the reveal is not supposed to do for them.
-  if (still.matches) revMs = REVEAL_MS;
+  if (still.matches) revMs = REVEAL_END;
 
   function frame(now){
     if (t0 === null) t0 = now;
@@ -5250,12 +5393,13 @@ function toggleMode() {
     // an elapsed-time clock would snap it straight to the finished card.
     const dt = prevNow ? Math.min(64, now - prevNow) : 0;
     prevNow = now;
-    if (armed && revMs < REVEAL_MS) revMs = Math.min(REVEAL_MS, revMs + dt);
+    if (armed && revMs < REVEAL_END) revMs = Math.min(REVEAL_END, revMs + dt);
+    clockMs = now - t0;
     paint(((now - t0) % DRIFT_MS) / DRIFT_MS);
     raf = requestAnimationFrame(frame);
   }
   function sync(){
-    if (still.matches) revMs = REVEAL_MS;    // no plotting; show the month done
+    if (still.matches) revMs = REVEAL_END;   // no plotting; show the month done
     const animate = visible && !still.matches;
     if (animate && !raf){ prevNow = 0; raf = requestAnimationFrame(frame); }
     else if (!animate && raf){ cancelAnimationFrame(raf); raf = 0; prevNow = 0; paint(0); }
