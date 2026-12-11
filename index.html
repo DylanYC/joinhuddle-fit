@@ -813,10 +813,15 @@
      a phone, so the label was outweighing the avatars it introduces. */
   .climb-summiters-lbl{font-size:11.5px;font-weight:500;color:var(--climb-summiters-ink);}
   .climb-avstack{display:flex;}
-  .climb-av{width:22px;height:22px;border-radius:50%;overflow:hidden;flex-shrink:0;
-    border:1.5px solid #fff;background:#CFD1FF;margin-left:-10px;box-sizing:border-box;}
+  .climb-av{position:relative;width:22px;height:22px;border-radius:50%;flex-shrink:0;
+    border:1.5px solid #fff;background:#CFD1FF;margin-left:-7px;box-sizing:border-box;}
   .climb-av:first-child{margin-left:0;}
-  .climb-av img{width:100%;height:100%;object-fit:cover;display:block;}
+  .climb-av img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%;}
+  /* Each summiter's earned treat, tucked on the bottom edge of their avatar.
+     z-index lifts every emoji above every avatar in the overlapping stack. */
+  .climb-av-treat{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);z-index:1;
+    font-size:10px;line-height:1;pointer-events:none;
+    font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;}
   /* "New" tag on the Summit Treats line: the card's own summit-gold badge. */
   .climb-new{display:inline-block;vertical-align:1px;margin-right:7px;padding:2px 7px;border-radius:999px;
     background:var(--summit-badge-bg);border:0.8px solid rgba(232,197,71,0.5);color:var(--summit-badge-text);
@@ -3042,9 +3047,9 @@
           <div class="climb-summiters">
             <span class="climb-summiters-lbl">Also summited this month:</span>
             <span class="climb-avstack">
-              <span class="climb-av"><img src="assets/Avatars/Partner_Klaudia.png" alt="" loading="lazy" decoding="async"></span>
-              <span class="climb-av"><img src="assets/Avatars/Family_Richard.png" alt="" loading="lazy" decoding="async"></span>
-              <span class="climb-av"><img src="assets/Avatars/Family_Ele.png" alt="" loading="lazy" decoding="async"></span>
+              <span class="climb-av"><img src="assets/Avatars/Partner_Klaudia.png" alt="" loading="lazy" decoding="async"><span class="climb-av-treat" aria-hidden="true">🍕</span></span>
+              <span class="climb-av"><img src="assets/Avatars/Family_Richard.png" alt="" loading="lazy" decoding="async"><span class="climb-av-treat" aria-hidden="true">🥤</span></span>
+              <span class="climb-av"><img src="assets/Avatars/Family_Ele.png" alt="" loading="lazy" decoding="async"><span class="climb-av-treat" aria-hidden="true">🛍️</span></span>
             </span>
           </div>
         </div>
