@@ -1583,10 +1583,11 @@
   /* DESKTOP (2026-12): 65px was the column's limit, not the line's — it read
      light for a hero. Above the 760px column the h1 now steps outside it
      (max-content wide, re-centred on the column) and keeps following the
-     viewport on one line up to 96px, reached at ~1100px wide. Still one
+     viewport on one line up to 86px, reached at ~990px wide (96px was
+     tried first and trimmed 10%). Still one
      line, so the shine span is untouched. */
   @media (min-width:761px){
-    .rhero-center .rhero-h.rhero-h--keep{font-size:clamp(65px,calc((100vw - 48px) / 10.95),96px);line-height:1.04;letter-spacing:-0.03em;
+    .rhero-center .rhero-h.rhero-h--keep{font-size:clamp(65px,calc((100vw - 48px) / 10.95),86px);line-height:1.04;letter-spacing:-0.03em;
       max-width:none;width:max-content;white-space:nowrap;margin:0;position:relative;left:50%;transform:translateX(-50%);}
   }
   @media (max-width:600px){
