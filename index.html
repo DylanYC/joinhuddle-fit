@@ -1570,6 +1570,20 @@
     .rhero-kicker--rotate .rk:first-child{opacity:1;}
   }
   .rhero-h.rhero-h--keep{font-weight:800;font-size:clamp(24px,calc((100vw - 48px) / 10.95),65px);line-height:1.08;letter-spacing:-0.025em;}
+  /* PHONES (2026-12): one line topped out near 30px on a 375-390px screen
+     and read small next to the rest of the page. Below 600px the line
+     becomes a three-line stack — Keep / each other / going. — so the shine
+     span is never split and sits as the wide middle line with a short word
+     above and below it. (Breaking once after "each other" was tried first
+     and left "going." orphaned on line 2.) The size is derived from the
+     middle line: "each other" measures 4.99x the font-size, so /5.45 leaves
+     a little air either side (60px at 375, 63px at 390, 70px at 430).
+     Both <br>s are display:none above the breakpoint. */
+  .rhero-keep-br{display:none;}
+  @media (max-width:600px){
+    .rhero-keep-br{display:inline;}
+    .rhero-h.rhero-h--keep{font-size:clamp(44px,calc((100vw - 48px) / 5.45),84px);line-height:.98;letter-spacing:-0.03em;}
+  }
   /* "each other" takes line 2's shimmer as-is — same stops, same --ask-*
      tokens, same ask-shimmer keyframes. inline-block gives background-clip a
      single box to clip to; the padding/negative-margin pair is the same
@@ -2330,7 +2344,7 @@
       <p class="rhero-sub">Plan the daily things you want to stick with.<br>Capture proof when you do.<br>Only your inner circle sees it.</p>
       -->
       <p class="rhero-kicker rhero-kicker--rotate"><span class="rhero-kicker-sr">Stay consistent, together. Friendly accountability.</span><span class="rk" aria-hidden="true">Stay consistent, together</span><span class="rk" aria-hidden="true">Friendly accountability</span></p>
-      <h1 class="rhero-h rhero-h--keep">Keep <span class="rhero-shine">each other</span> going.</h1>
+      <h1 class="rhero-h rhero-h--keep">Keep <br class="rhero-keep-br"><span class="rhero-shine">each other</span><br class="rhero-keep-br"> going.</h1>
       <p class="rhero-sub rhero-sub--keep">A private app for partners &amp; close circles to plan small <span class="rhero-anno-wrap"><span class="rhero-anno ul-hand">healthy habits<svg viewBox="0 0 600 16" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 30 3, 62 14, 100 8 C 136 3, 168 14, 204 8 C 238 3, 268 13, 300 8 C 334 3, 366 14, 402 8 C 438 3, 470 14, 504 8 C 538 3, 568 13, 597 7"/></svg><span class="rhero-anno-note" aria-hidden="true"><svg viewBox="0 0 20 22"><path d="M2 1 C 2 11, 7 18, 17 19"/></svg><span>like fitness, nutrition or hobbies</span></span></span></span> and share daily wins with photos.</p>
       <div class="rhero-cta-center">
         <!-- LIVE (assets/launch.js → live): phones see their own store, desktop both -->
