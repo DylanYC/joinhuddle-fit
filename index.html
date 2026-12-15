@@ -1895,9 +1895,10 @@
      slide's own 190px and scaled with --rs-s. Decorative: aria-hidden. */
   .rstacks{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;}
   .rstack{position:absolute;width:190px;height:270px;--rs-s:1;
-    transform:scale(var(--rs-s));animation:rsIn .9s cubic-bezier(.2,.8,.2,1) .35s both;}
+    transform:scale(var(--rs-s));
+    transition:opacity .9s cubic-bezier(.2,.8,.2,1), translate .9s cubic-bezier(.2,.8,.2,1);}
   .rstack--l{--d:-1;right:calc(50% + 320px);top:356px;--rs-s:.78;transform-origin:right top;}
-  .rstack--r{--d:1;left:calc(50% + 320px);top:356px;--rs-s:.78;transform-origin:left top;animation-delay:.5s;}
+  .rstack--r{--d:1;left:calc(50% + 320px);top:356px;--rs-s:.78;transform-origin:left top;transition-delay:.15s;}
   /* card palette: dark cards in dark mode (the app's own dark card), white in light */
   .rstacks{--rs-card:var(--p-card);--rs-ink:var(--p-text);--rs-ph:#2a2840;--rs-dot:#34324c;--rs-bar:#2a2840;
     --rs-frame:rgba(124,120,255,.5);--rs-frame-ghost:rgba(124,120,255,.32);--rs-sh:rgba(0,0,0,.5);}
@@ -1918,10 +1919,11 @@
   .rs-ok{width:23px;height:23px;border-radius:50%;background:#5B52E8;display:flex;align-items:center;justify-content:center;flex:none;}
   .rs-ghost .rs-ft i{display:block;flex:none;width:28px;height:28px;border-radius:50%;background:var(--rs-dot);}
   .rs-ghost .rs-ft i + i{width:84px;height:9px;border-radius:5px;background:var(--rs-bar);}
-  /* Held (by the script after the stacks) until both photos have loaded, so a
-     card never slides in empty and has its photo pop in afterwards. */
-  .rstacks.rs-wait .rstack{animation-play-state:paused;}
-  @keyframes rsIn{from{opacity:0;translate:calc(var(--d) * 40px) 14px;}to{opacity:1;translate:0 0;}}
+  /* Entrance: a transition, not a keyframe animation. iOS Safari skipped the
+     left stack's keyframes outright (var() inside @keyframes), so it popped in.
+     The script after the stacks holds them in .rs-wait until both photos are
+     decoded, then drops the class and both slide in, left first. */
+  .rstacks.rs-wait .rstack{opacity:0;translate:calc(var(--d) * 40px) 14px;}
   /* gutters too narrow for whole cards: push them outward to peek in */
   @media (max-width:1060px){
     .rstack--l{right:auto;left:-80px;--rs-s:.72;transform-origin:left top;}
@@ -1935,7 +1937,7 @@
     .rstack--l{left:-30px;top:98px;--rs-s:.44;}
     .rstack--r{right:-30px;top:98px;--rs-s:.44;}
   }
-  @media (prefers-reduced-motion: reduce){ .rstack{animation:none;} }
+  @media (prefers-reduced-motion: reduce){ .rstack{transition:none;} }
 
   /* Caption beneath the card wall — matches the hero sub copy so it reads as
      part of the wall, not a separate band. */
@@ -2414,10 +2416,10 @@
     <!-- ===== Proof stacks — the App Store slide-01 cards, flanking the copy ===== -->
     <div class="rstacks" aria-hidden="true">
       <div class="rstack rstack--l"><div class="rs-card rs-ghost" style="--i:6"><div class="rs-ph"></div><div class="rs-ft"><i></i><i></i></div></div><div class="rs-card rs-ghost" style="--i:5"><div class="rs-ph"></div><div class="rs-ft"><i></i><i></i></div></div><div class="rs-card rs-ghost" style="--i:4"><div class="rs-ph"></div><div class="rs-ft"><i></i><i></i></div></div><div class="rs-card rs-ghost" style="--i:3"><div class="rs-ph"></div><div class="rs-ft"><i></i><i></i></div></div><div class="rs-card rs-ghost" style="--i:2"><div class="rs-ph"></div><div class="rs-ft"><i></i><i></i></div></div><div class="rs-card rs-ghost" style="--i:1"><div class="rs-ph"></div><div class="rs-ft"><i></i><i></i></div></div>
-        <div class="rs-card"><div class="rs-ph"><img src="assets/Hero Stacks/Morning Jog_Dylan.jpg" alt="" style="object-position:50% 0%" width="190" height="212" decoding="async"/></div><div class="rs-ft"><img class="me" src="assets/Avatars/MainUser_Dylan.png" alt="" width="28" height="28" decoding="async"/><b>Morning jog</b><span class="rs-ok"><svg width="13" height="13" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div></div>
+        <div class="rs-card"><div class="rs-ph"><img src="assets/Hero Stacks/Morning Jog_Dylan.jpg" alt="" style="object-position:50% 0%" width="190" height="212"/></div><div class="rs-ft"><img class="me" src="assets/Avatars/MainUser_Dylan.png" alt="" width="28" height="28" decoding="async"/><b>Morning jog</b><span class="rs-ok"><svg width="13" height="13" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div></div>
       </div>
       <div class="rstack rstack--r"><div class="rs-card rs-ghost" style="--i:6"><div class="rs-ph"></div><div class="rs-ft"><i></i><i></i></div></div><div class="rs-card rs-ghost" style="--i:5"><div class="rs-ph"></div><div class="rs-ft"><i></i><i></i></div></div><div class="rs-card rs-ghost" style="--i:4"><div class="rs-ph"></div><div class="rs-ft"><i></i><i></i></div></div><div class="rs-card rs-ghost" style="--i:3"><div class="rs-ph"></div><div class="rs-ft"><i></i><i></i></div></div><div class="rs-card rs-ghost" style="--i:2"><div class="rs-ph"></div><div class="rs-ft"><i></i><i></i></div></div><div class="rs-card rs-ghost" style="--i:1"><div class="rs-ph"></div><div class="rs-ft"><i></i><i></i></div></div>
-        <div class="rs-card"><div class="rs-ph"><img src="assets/Hero Stacks/Strength_Klaudia.jpg" alt="" style="object-position:40% 20%" width="190" height="212" decoding="async"/></div><div class="rs-ft"><img src="assets/Avatars/Partner_Klaudia.png" alt="" width="28" height="28" decoding="async"/><b>Strength</b><span class="rs-ok"><svg width="13" height="13" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div></div>
+        <div class="rs-card"><div class="rs-ph"><img src="assets/Hero Stacks/Strength_Klaudia.jpg" alt="" style="object-position:40% 20%" width="190" height="212"/></div><div class="rs-ft"><img src="assets/Avatars/Partner_Klaudia.png" alt="" width="28" height="28" decoding="async"/><b>Strength</b><span class="rs-ok"><svg width="13" height="13" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div></div>
       </div>
     </div>
     <script>
@@ -2425,13 +2427,15 @@
       var w=document.querySelector('.rstacks'); if(!w) return;
       var imgs=[].slice.call(w.querySelectorAll('.rs-card:not(.rs-ghost) img'));
       w.classList.add('rs-wait');
-      var go=function(){ w.classList.remove('rs-wait'); };
-      var left=imgs.length;
-      var one=function(){ if(--left<=0) go(); };
-      imgs.forEach(function(im){
-        if(im.complete) one();
-        else { im.addEventListener('load',one); im.addEventListener('error',one); }
-      });
+      var done=false;
+      var go=function(){ if(done) return; done=true;
+        /* two frames so the hidden state is painted before the transition starts */
+        requestAnimationFrame(function(){ requestAnimationFrame(function(){ w.classList.remove('rs-wait'); }); }); };
+      var ready=function(im){ return new Promise(function(res){
+        var dec=function(){ (im.decode ? im.decode() : Promise.resolve()).then(res,res); };
+        if(im.complete) dec(); else { im.addEventListener('load',dec); im.addEventListener('error',res); }
+      }); };
+      Promise.all(imgs.map(ready)).then(go);
       setTimeout(go, 2500); /* never hold them back for long on a slow connection */
     })();
     </script>
