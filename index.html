@@ -1296,6 +1296,21 @@
     .toggle{padding:6px 10px;gap:6px;}
     .nav-cta{padding:9px 16px;font-size:13px;}
     .nav.scrolled .nav-cta{padding:8px 14px;}
+    /* Phones: the floating pill is a layer that fades in BEHIND a nav whose
+       size never changes. Animating padding/width/top here re-laid out the
+       page on the first flick of every scroll (a visible hitch + 2px jump);
+       opacity/transform on a pseudo-element stays on the GPU. */
+    .nav,.nav.scrolled{padding:14px 16px;top:0;max-width:none;border-color:transparent;border-radius:0;
+      background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;transition:background .4s;}
+    .nav.scrolled .nav-cta{padding:9px 16px;}
+    .nav::before{content:'';position:absolute;inset:6px 6px;z-index:-1;pointer-events:none;border-radius:20px;
+      background:rgba(10,10,24,0.55);border:1px solid rgba(255,255,255,0.12);
+      box-shadow:0 10px 28px rgba(0,0,0,0.30),0 2px 6px rgba(0,0,0,0.16);
+      backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%);
+      opacity:0;transform:scale(.96);transition:opacity .3s ease,transform .4s cubic-bezier(.2,.8,.2,1);}
+    .light .nav::before{background:rgba(255,255,255,0.72);border-color:rgba(10,10,24,0.08);
+      box-shadow:0 10px 28px rgba(10,10,24,0.10),0 2px 6px rgba(10,10,24,0.05);}
+    .nav.scrolled::before{opacity:1;transform:none;}
 
     /* HERO */
     .hero{padding:32px 16px 0;}
@@ -1469,6 +1484,11 @@
   .rhero-cloud{position:absolute;border-radius:50%;background:var(--r-cloud);filter:blur(36px);}
   .rhero-cloud-1{top:60px;left:8%;width:360px;height:86px;animation:rDrift 9s ease-in-out infinite;}
   .rhero-cloud-2{top:96px;right:10%;width:420px;height:78px;animation:rDrift 11s ease-in-out infinite;}
+  /* Looping hero effects pause once the hero is scrolled out of view. */
+  .rhero.is-off *,.rhero.is-off *::before,.rhero.is-off *::after{animation-play-state:paused !important;}
+  /* Phones: the big blurred clouds hold still. Moving a 36px-blurred layer
+     costs a repaint per frame on iOS, right where the first scroll starts. */
+  @media (max-width:900px){ .rhero-cloud{animation:none;} }
 
   /* ---- two-column grid ---- */
   .rhero-grid{position:relative;z-index:2;max-width:1240px;margin:0 auto;padding:30px 40px 0;
@@ -3771,8 +3791,10 @@ function toggleMode() {
   });
 
   // Recompute slot positions when the viewport crosses breakpoints.
-  let resizeTO;
+  // Width only: iOS fires resize as the address bar slides away mid-scroll.
+  let resizeTO, proofW = innerWidth;
   window.addEventListener('resize', () => {
+    if (innerWidth === proofW) return; proofW = innerWidth;
     clearTimeout(resizeTO);
     resizeTO = setTimeout(() => {
       document.querySelectorAll('#proof-track .proof-card').forEach(card => {
@@ -4619,6 +4641,14 @@ function toggleMode() {
   });
 })();
 
+/* ===== Hero: pause looping effects while scrolled out of view ===== */
+(function(){
+  const hero = document.getElementById('rhero');
+  if (!hero || !('IntersectionObserver' in window)) return;
+  new IntersectionObserver(es => { hero.classList.toggle('is-off', !es[0].isIntersecting); })
+    .observe(hero);
+})();
+
 /* ===== Hero sky — light rays (11, fanning from low-center; shown in light mode) ===== */
 (function(){
   const rays = document.getElementById('rRays');
@@ -4838,8 +4868,10 @@ function toggleMode() {
     }
   }
   measure();
-  let wallResizeTO;
+  // Width only: iOS fires resize as the address bar slides away mid-scroll.
+  let wallResizeTO, wallW = innerWidth;
   window.addEventListener('resize', () => {
+    if (innerWidth === wallW) return; wallW = innerWidth;
     clearTimeout(wallResizeTO);
     wallResizeTO = setTimeout(() => { measure(); applyArch(); }, 150);
   });
@@ -4910,9 +4942,19 @@ function toggleMode() {
       if (!paused) offset += vOff * dt;
     }
     applyTransform();
-    requestAnimationFrame(frame);
+    if (onScreen) requestAnimationFrame(frame); else { running = false; lastFrame = null; }
   }
   applyArch();  // place the arch now, so reduced-motion (no frame loop) still gets it
+  // Run the drift only while the wall is (nearly) on screen. Two walls each
+  // restyling every stack on every frame, forever, competed with scrolling on
+  // phones even when the walls were far out of view.
+  let onScreen = true, running = true;
+  if ('IntersectionObserver' in window){
+    new IntersectionObserver(es => {
+      onScreen = es[0].isIntersecting;
+      if (onScreen && !running){ running = true; requestAnimationFrame(frame); }
+    }, { rootMargin: '120px 0px' }).observe(wall);
+  }
   requestAnimationFrame(frame);
 
   // Hover (desktop mouse): CSS reveals the hovered card; we track state so drift
@@ -4978,7 +5020,7 @@ function toggleMode() {
   // Stacks sit on a uniform pitch, so two rect reads locate them all.
   const trackStacks = Array.from(track.querySelectorAll('.cwall-stack'));
   setInterval(() => {
-    if (reduceMotion.matches || document.hidden) return;
+    if (reduceMotion.matches || document.hidden || !onScreen) return;
     if (dragging || pointerId !== null || inputFocused || isHovering || !settled()) return;
     if (trackStacks.length < 2) return;
     const rect = wall.getBoundingClientRect();
@@ -5581,7 +5623,9 @@ function toggleMode() {
   }, { rootMargin: '0px 0px -18% 0px' });
   armObs.observe(canvas);
   still.addEventListener('change', sync);
-  window.addEventListener('resize', () => { layout(); if (!raf) paint(0); });
+  // Width only: iOS fires resize as the address bar slides away mid-scroll.
+  let plotW = innerWidth;
+  window.addEventListener('resize', () => { if (innerWidth === plotW) return; plotW = innerWidth; layout(); if (!raf) paint(0); });
   // Theme flips are picked up on the next frame while drifting; repaint the
   // still frame when it isn't.
   document.getElementById('toggle')?.addEventListener('click', () => {
