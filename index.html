@@ -782,9 +782,10 @@
   .climb-you{width:26px;height:26px;border-radius:50%;overflow:hidden;flex-shrink:0;
     border:2px solid #6F75FF;background:#CFD1FF;box-sizing:border-box;}
   .climb-you img{width:100%;height:100%;object-fit:cover;display:block;}
-  /* flex:1 + min-width:0 mirrors the app's Expanded(child: Text(...)) — "June
-     2026" clears it with room to spare, but a longer month clips instead of
-     shoving the score and badge past the card's padding. */
+  /* flex:1 + min-width:0 mirrors the app's Expanded(child: Text(...)) — a short
+     month clears it with room to spare; a longer one is swapped for its short
+     name by the climb script instead of shoving the score and badge past the
+     card's padding. */
   .climb-month{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
     font-size:17px;font-weight:700;letter-spacing:-.3px;color:var(--climb-heading);}
   .climb-score{font-size:14px;font-weight:600;color:var(--climb-subtitle);}
@@ -2432,7 +2433,7 @@
       <h1 class="rhero-h"><span class="rhero-accent">Rise each day,</span><span class="rhero-line2">backed by your inner&nbsp;circle.</span></h1>
       <p class="rhero-sub">Plan the daily things you want to stick with.<br>Capture proof when you do.<br>Only your inner circle sees it.</p>
       -->
-      <p class="rhero-kicker rhero-kicker--rotate"><span class="rhero-kicker-sr">Stay consistent, together. Friendly accountability.</span><span class="rk" aria-hidden="true">Stay consistent, together</span><span class="rk" aria-hidden="true">Friendly accountability</span></p>
+      <p class="rhero-kicker rhero-kicker--rotate"><span class="rhero-kicker-sr">Stay consistent, together. Friendly &amp; fun accountability.</span><span class="rk" aria-hidden="true">Stay consistent, together</span><span class="rk" aria-hidden="true">Friendly &amp; fun accountability</span></p>
       <h1 class="rhero-h rhero-h--keep">Keep <span class="rhero-shine"><span class="rs-w">each</span> <br class="rhero-keep-br"><span class="rs-w">other</span></span> going.</h1>
       <p class="rhero-sub rhero-sub--keep">A private app for partners &amp; close circles to stick with any <span class="rhero-anno-wrap"><span class="rhero-anno ul-hand">healthy habit or routine<svg viewBox="0 0 600 16" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 19 3, 38 14, 62 8 C 78 3, 97 14, 122 8 C 138 3, 157 14, 181 8 C 197 3, 216 14, 241 8 C 257 3, 276 14, 300 8 C 316 3, 335 14, 359 8 C 375 3, 394 14, 419 8 C 435 3, 454 14, 478 8 C 494 3, 513 14, 538 8 C 554 3, 573 14, 597 8"/></svg><span class="rhero-anno-note" aria-hidden="true"><svg viewBox="0 0 20 22"><path d="M2 1 C 2 11, 7 18, 17 19"/></svg><span>like fitness, nutrition or hobbies</span></span></span></span> by sharing daily wins with photos.</p>
       <div class="rhero-cta-center">
@@ -3135,7 +3136,7 @@
         <div class="climb-card">
           <div class="climb-head">
             <span class="climb-you"><img src="assets/Avatars/MainUser_Dylan.png" alt="" loading="lazy" decoding="async"></span>
-            <span class="climb-month">June 2026</span>
+            <span class="climb-month" id="climb-month">Dec 2026</span>
             <span class="climb-score">19/15</span>
             <span class="climb-badge">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3.2a1 1 0 0 1 1-1h9.6a.7.7 0 0 1 .58 1.09L15.4 6l1.78 2.71a.7.7 0 0 1-.58 1.09H8v11a1 1 0 1 1-2 0z"/></svg>
@@ -3144,7 +3145,7 @@
           </div>
           <div class="climb-graph-wrap">
             <canvas class="climb-graph" id="climb-graph" role="img"
-              aria-label="A finished climb: June 2026, 19 of 15 days, summit reached. The mountain ridge is drawn from the month's own day-by-day score, and the summit treat, Sushi night, floats in the sky above it."></canvas>
+              aria-label="A finished climb: December 2026, 19 of 15 days, summit reached. The mountain ridge is drawn from the month's own day-by-day score, and the summit treat, Sushi night, floats in the sky above it."></canvas>
             <span class="climb-summit-lbl" id="climb-summit-lbl">The Summit</span>
           </div>
           <div class="climb-summiters">
@@ -4986,7 +4987,9 @@ function toggleMode() {
    traced picture. The ridgeline you see IS this month's climb: every crest is
    one day's running score, which is the whole point of the feature.
 
-   June 2026: a saved miss on the 1st, a steady build, two solo misses
+   The card always wears the current month (label, day count and cloud drift
+   follow the visitor's calendar; the markup's month is only the no-JS
+   fallback). The story stays the same: a saved miss on the 1st, a steady build, two solo misses
    mid-month, a bounce back, and a finish four days past the summit. 19 of 15.
    Deltas are ClimbService's — post +1, bounceBack +2, missSaved −1,
    missAlone −2, rest 0 — and the running score never drops below zero.
@@ -5002,6 +5005,27 @@ function toggleMode() {
   // ---- the month ----------------------------------------------------------
   const P='post', B='bounce', S='missSaved', A='missAlone', R='rest';
   const DAYS  = [S,P,P,P,P,R,P,P,P,P,R,P,P,P,P,P,A,A,B,P,P,R,P,P,P,P,R,P,P,R];
+  // Fit the 30-day story to the current month by adding or dropping rest days
+  // (delta 0), so the score stays 19 whatever the month's length.
+  const NOW = new Date();
+  const MONTH_LEN = new Date(NOW.getFullYear(), NOW.getMonth() + 1, 0).getDate();
+  while (DAYS.length < MONTH_LEN) DAYS.push(R);
+  while (DAYS.length > MONTH_LEN) DAYS.splice(DAYS.lastIndexOf(R), 1);
+  const MONTH_LABEL = NOW.toLocaleString('en-US', { month:'long' }) + ' ' + NOW.getFullYear();
+  const monthEl = document.getElementById('climb-month');
+  if (monthEl){
+    // Long months ("December 2026") don't fit beside the score and badge, so
+    // fall back to the short name rather than let the label ellipsize.
+    const fitMonth = () => {
+      monthEl.textContent = MONTH_LABEL;
+      if (monthEl.scrollWidth > monthEl.clientWidth)
+        monthEl.textContent = NOW.toLocaleString('en-US', { month:'short' }) + ' ' + NOW.getFullYear();
+    };
+    fitMonth();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitMonth);
+  }
+  canvas.setAttribute('aria-label',
+    (canvas.getAttribute('aria-label') || '').replace(/[A-Z][a-z]+ \d{4}/, MONTH_LABEL));
   const DELTA = {post:1, bounce:2, missSaved:-1, missAlone:-2, rest:0};
   const TARGET = 15, DIM = DAYS.length;
 
@@ -5049,8 +5073,8 @@ function toggleMode() {
   const dashColor = () => isLight() ? '#CFD1FF' : '#292D91';   // primaryContainer
   const axisColor = () => isLight() ? 'rgba(10,15,129,0.6)' : 'rgba(174,178,255,0.6)';
 
-  // Per-card drift phase, derived from the month itself (June 2026).
-  const driftSeed = 2026 * 12 + 6;
+  // Per-card drift phase, derived from the month itself.
+  const driftSeed = NOW.getFullYear() * 12 + NOW.getMonth() + 1;
   const phaseFor = m => (driftSeed * m) % 1;
   const canBlur = typeof ctx.filter === 'string';
 
