@@ -44,6 +44,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/Risers-Favicon-Simple.svg">
 <link rel="apple-touch-icon" href="assets/Risers-Favicon-Simple.svg">
 <!-- Prioritize the topmost (hero) imagery so it paints first instead of racing the rest of the page -->
+<link rel="preload" as="image" href="assets/Risers-Wordmark-Light.svg" fetchpriority="high">
 <link rel="preload" as="image" href="assets/Risers-Icon1-Shadows-Outline.png" fetchpriority="high">
 <link rel="preload" as="image" href="assets/Avatars/MainUser_Dylan.png">
 <link rel="preload" as="image" href="assets/Avatars/Partner_Klaudia.png">
@@ -1867,18 +1868,16 @@
      wavelength instead of a stretched, flatter line. */
   .rhero-anno.ul-hand{white-space:nowrap;}
   .rhero-anno-wrap{white-space:nowrap;}
-  /* Set by the script at the end of the page at every width: the note sits
-     centred under the sub's last line (--anno-drop down, --anno-shift
-     sideways), without the dotted lead-in, which would point at the wrong
-     words from the middle. Same ink as the squiggle, so the two still read
-     as one mark. */
-  .rhero-sub--keep.anno-below .rhero-anno-note{top:calc(100% + 3px + var(--anno-drop,0px));}
-  .rhero-sub--keep.anno-below .rhero-anno-note > svg{display:none;}
+  /* The note is the sub's last child, centred under its last line in the
+     34px of padding-bottom kept for it. Pure CSS on purpose: it used to be
+     placed by a script at the end of the page, so on phones it sat off to
+     the right until the whole document had parsed, then jumped. Same ink as
+     the squiggle, so the two still read as one mark. */
+  .rhero-center .rhero-sub--keep{position:relative;}
+  .rhero-center .rhero-sub--keep .rhero-anno-note{left:50%;top:calc(100% - 31px);transform:translateX(-50%);}
   .rhero-anno.ul-hand > svg{bottom:-0.21em;height:0.36em;opacity:.9;}
   .rhero-anno.ul-hand > svg path{stroke-width:2;}
-  .rhero-anno-note{position:absolute;left:calc(38% - var(--anno-shift,0px));top:calc(100% + 3px);display:flex;align-items:flex-end;gap:2px;white-space:nowrap;pointer-events:none;color:var(--anno-ink);}
-  .rhero-anno-note > svg{position:static;width:20px;height:22px;flex:none;overflow:visible;}
-  .rhero-anno-note > svg path{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-dasharray:0 4;opacity:.85;}
+  .rhero-anno-note{position:absolute;display:flex;align-items:flex-end;gap:2px;white-space:nowrap;pointer-events:none;color:var(--anno-ink);}
   .rhero-anno-note span{font-family:"Caveat","Segoe Script","Bradley Hand",cursive;font-weight:600;font-size:clamp(19px,1.5vw,22px);line-height:1;letter-spacing:.01em;transform:translateY(9px) rotate(-3deg);transform-origin:left bottom;}
   .rhero-cta-center{margin-top:28px;}
 
@@ -1896,7 +1895,7 @@
   .rstacks{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;}
   .rstack{position:absolute;width:190px;height:270px;--rs-s:1;
     transform:scale(var(--rs-s));
-    transition:opacity .9s cubic-bezier(.2,.8,.2,1), translate .9s cubic-bezier(.2,.8,.2,1);}
+    transition:opacity .9s cubic-bezier(.2,.8,.2,1);}
   .rstack--l{--d:-1;right:calc(50% + 320px);top:356px;--rs-s:.78;transform-origin:right top;}
   .rstack--r{--d:1;left:calc(50% + 320px);top:356px;--rs-s:.78;transform-origin:left top;transition-delay:.15s;}
   /* card palette: dark cards in dark mode (the app's own dark card), white in light */
@@ -1919,11 +1918,12 @@
   .rs-ok{width:23px;height:23px;border-radius:50%;background:#5B52E8;display:flex;align-items:center;justify-content:center;flex:none;}
   .rs-ghost .rs-ft i{display:block;flex:none;width:28px;height:28px;border-radius:50%;background:var(--rs-dot);}
   .rs-ghost .rs-ft i + i{width:84px;height:9px;border-radius:5px;background:var(--rs-bar);}
-  /* Entrance: a transition, not a keyframe animation. iOS Safari skipped the
-     left stack's keyframes outright (var() inside @keyframes), so it popped in.
-     The script after the stacks holds them in .rs-wait until both photos are
-     decoded, then drops the class and both slide in, left first. */
-  .rstacks.rs-wait .rstack{opacity:0;translate:calc(var(--d) * 40px) 14px;}
+  /* Entrance: a plain fade, released by the script after the stacks once
+     both photos are decoded. Fade only, on purpose: on iOS Safari any
+     translate on the left stack (which overhangs the screen edge on phones)
+     kept it unpainted until the move finished, so it popped in ~0.6s after
+     the right one. Tested in Safari on a throttled load. */
+  .rstacks.rs-wait .rstack{opacity:0;}
   /* gutters too narrow for whole cards: push them outward to peek in */
   @media (max-width:1060px){
     .rstack--l{right:auto;left:-80px;--rs-s:.72;transform-origin:left top;}
@@ -2201,7 +2201,12 @@
   /* JS drives the transform every frame (drift + drag inertia) — see the wall
      script. user-select / user-drag off so a scrub never selects text or
      ghost-drags an image. */
-  .cwall-track{display:flex;width:max-content;will-change:transform;user-select:none;-webkit-user-select:none;}
+  .cwall-track{display:flex;width:max-content;will-change:transform;user-select:none;-webkit-user-select:none;
+    /* The wall script fills this late in the page. Reserve the card height up
+       front so the caption below doesn't jump on phones, and fade the cards
+       in when they arrive instead of popping. */
+    min-height:calc(var(--cw-w) * 190 / 158);transition:opacity .6s ease;}
+  .cwall-track:empty{opacity:0;}
   .cwall-track img,.cwall-track svg{-webkit-user-drag:none;user-drag:none;}
   .cwall.is-dragging{cursor:grabbing;}
   /* each segment carries its own trailing gap so wrapping at -50% loops seamlessly */
@@ -2379,7 +2384,7 @@
   <!-- NAV -->
   <nav class="nav">
     <div class="nav-logo">
-      <img src="assets/Risers-Wordmark-Light.svg" alt="Risers" class="nav-logo-img"/>
+      <img src="assets/Risers-Wordmark-Light.svg" alt="Risers" class="nav-logo-img" width="71" height="30" fetchpriority="high"/>
     </div>
     <ul class="nav-links"><li><a href="#loop" onclick="smoothScrollTo('loop');return false;">How It Works</a></li><li><a href="/why-risers-works/">Why It Works</a></li><li><a href="/blog/">Blog</a></li><li><a href="/our-story/">Our Story</a></li></ul>
     <div class="nav-right">
@@ -2459,7 +2464,7 @@
       -->
       <p class="rhero-kicker rhero-kicker--rotate"><span class="rhero-kicker-sr">Stay consistent, together. Friendly accountability.</span><span class="rk" aria-hidden="true">Stay consistent, together</span><span class="rk" aria-hidden="true">Friendly accountability</span></p>
       <h1 class="rhero-h rhero-h--keep">Keep <span class="rhero-shine"><span class="rs-w">each</span> <br class="rhero-keep-br"><span class="rs-w">other</span></span> going.</h1>
-      <p class="rhero-sub rhero-sub--keep">A private app for partners &amp; close circles to stick with any <span class="rhero-anno-wrap"><span class="rhero-anno ul-hand">healthy habit or routine<svg viewBox="0 0 600 16" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 19 3, 38 14, 62 8 C 78 3, 97 14, 122 8 C 138 3, 157 14, 181 8 C 197 3, 216 14, 241 8 C 257 3, 276 14, 300 8 C 316 3, 335 14, 359 8 C 375 3, 394 14, 419 8 C 435 3, 454 14, 478 8 C 494 3, 513 14, 538 8 C 554 3, 573 14, 597 8"/></svg><span class="rhero-anno-note" aria-hidden="true"><svg viewBox="0 0 20 22"><path d="M2 1 C 2 11, 7 18, 17 19"/></svg><span>like fitness, nutrition or hobbies</span></span></span></span> by sharing daily wins with photos.</p>
+      <p class="rhero-sub rhero-sub--keep">A private app for partners &amp; close circles to stick with any <span class="rhero-anno-wrap"><span class="rhero-anno ul-hand">healthy habit or routine<svg viewBox="0 0 600 16" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 19 3, 38 14, 62 8 C 78 3, 97 14, 122 8 C 138 3, 157 14, 181 8 C 197 3, 216 14, 241 8 C 257 3, 276 14, 300 8 C 316 3, 335 14, 359 8 C 375 3, 394 14, 419 8 C 435 3, 454 14, 478 8 C 494 3, 513 14, 538 8 C 554 3, 573 14, 597 8"/></svg></span></span> by sharing daily wins with photos.<span class="rhero-anno-note" aria-hidden="true"><span>like fitness, nutrition or hobbies</span></span></p>
       <div class="rhero-cta-center">
         <!-- LIVE (assets/launch.js → live): phones see their own store, desktop both -->
         <div class="when-live">
@@ -6005,22 +6010,3 @@ shareCopyBtn.addEventListener('click', async () => {
 fetchTotal().then(renderTotal);
 </script>
 
-<script>
-/* Hero margin note: centred below the sub's last line (see .anno-below CSS). */
-(function(){
-  var sub=document.querySelector('.rhero-sub--keep'), word=sub&&sub.querySelector('.rhero-anno'), note=word&&word.querySelector('.rhero-anno-note');
-  if(!note) return;
-  function fit(){
-    sub.classList.remove('anno-below'); sub.style.removeProperty('--anno-shift'); sub.style.removeProperty('--anno-drop');
-    var cs=getComputedStyle(sub);
-    var sr=sub.getBoundingClientRect(), textBottom=sr.bottom-parseFloat(cs.paddingBottom);
-    var wordBottom=word.getBoundingClientRect().bottom;
-    sub.classList.add('anno-below');
-    sub.style.setProperty('--anno-drop', Math.max(0,Math.round(textBottom-wordBottom))+'px');
-    var nr=note.getBoundingClientRect();
-    sub.style.setProperty('--anno-shift', Math.round(nr.left-(sr.left+(sr.width-nr.width)/2))+'px');
-  }
-  fit(); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fit);
-  var t; addEventListener('resize',function(){clearTimeout(t);t=setTimeout(fit,100);});
-})();
-</script>
