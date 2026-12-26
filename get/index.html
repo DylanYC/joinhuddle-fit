@@ -12,6 +12,13 @@
   (function () {
     var L = window.RISERS_LAUNCH || {};
     var to = (L.state === 'live' && L.storeUrl) ? L.storeUrl : '/';
+    // Ads link here with ?ct=<campaign name>. On iPhone, hand that name to the
+    // App Store so installs show up per campaign in App Store Connect.
+    // No name, an odd one, or another device: exactly the plain link above.
+    var ct = new URLSearchParams(location.search).get('ct') || '';
+    if (L.state === 'live' && L.platform === 'ios' && L.storeUrl && /^[A-Za-z0-9_-]{1,40}$/.test(ct)) {
+      to = 'https://apps.apple.com/app/apple-store/id6798331472?pt=128970204&ct=' + ct + '&mt=8';
+    }
     location.replace(to);
   })();
 </script>
