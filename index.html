@@ -418,25 +418,35 @@
      graphics only owe 3:1 and already clear it. The app itself fails AA on
      these same two inks; when theme.dart is fixed, re-sync to it. */
   .loop-feed-scene{width:288px;}
-  .loop-feed-scene.has-rail{width:326px;}
-  /* Timeline gutter (TimelineMarker + ReactionRail): 32px wide, check marker
-     on top, the connector line behind the tiles, 6px to the card. Tiles are
-     3:4, r8, white under a 1.5px #5B60F0 stroke drawn in front, soft shadow.
-     The dashed "+" is filled with the page so the line never shows through. */
-  .loop-feed-row{display:flex;align-items:flex-start;gap:6px;}
+  /* Timeline gutter + reactions (TimelineMarker + ReactionRail). The app's
+     tiles are 32px and stand beside the card; here they are 52px and overlap
+     its left edge by 12px (Dylan, 2026-12-26), which only ever covers the
+     card's own padding, never the photo or the words.
+     Each picture is LAID OUT at its popped size (190px) and scaled down to
+     rest, so it is sharp when it blows up; its stroke, corners and shadow are
+     therefore 1/--rx-rest of what they look like at rest. */
+  .loop-feed-scene.has-rail{width:328px;--rx-rest:.2737;--rx-dx:9px;}
+  .loop-feed-row{display:flex;align-items:flex-start;}
   .loop-feed-row .loop-feed-halo{flex:1;min-width:0;}
-  .loop-rail{position:relative;width:32px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;padding-top:4px;}
-  .loop-rail::before{content:"";position:absolute;left:15px;top:28px;bottom:8px;width:2px;background:rgba(255,255,255,.12);}
+  .loop-rail{position:relative;z-index:2;width:40px;flex-shrink:0;padding-top:4px;}
+  .loop-rail::before{content:"";position:absolute;left:25px;top:28px;bottom:8px;width:2px;background:rgba(255,255,255,.12);}
   #site.light .loop-rail::before{background:#E3E1DA;}
-  .loop-rail-marker{position:relative;display:block;}
-  .loop-rail-tiles{position:relative;display:flex;flex-direction:column;gap:8px;margin-top:12px;}
-  .loop-rail-tile,.loop-rail-add,.loop-rail-more{width:32px;aspect-ratio:3/4;border-radius:8px;box-sizing:border-box;}
-  .loop-rail-tile{position:relative;overflow:hidden;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.22);}
-  .loop-rail-tile::after{content:"";position:absolute;inset:0;border:1.5px solid #5B60F0;border-radius:8px;}
-  .loop-rail-tile img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.45);}
-  .loop-rail-more{display:flex;align-items:center;justify-content:center;background:#CFD1FF;color:#292D91;font-size:11px;font-weight:700;}
-  .loop-rail-add{display:flex;align-items:center;justify-content:center;background:var(--bg);border:1.5px dashed rgba(255,255,255,.28);color:#8E91A3;font-size:14px;line-height:1;}
+  .loop-rail-marker{position:relative;display:block;margin-left:14px;}
+  .loop-rail-tiles{position:relative;width:52px;display:flex;flex-direction:column;gap:8px;margin-top:12px;}
+  .loop-rail-tile,.loop-rail-add,.loop-rail-more{width:52px;height:69px;border-radius:11px;box-sizing:border-box;flex-shrink:0;}
+  .loop-rail-tile{appearance:none;border:0;padding:0;background:none;position:relative;display:block;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  .loop-rail-tile.is-popping{z-index:3;}
+  .loop-rail-tile:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
+  .loop-rail-pic{position:absolute;left:50%;top:50%;width:190px;height:253px;margin:-126.5px 0 0 -95px;transform:scale(var(--rx-rest));
+    border-radius:38px;overflow:hidden;background:#CFD1FF;box-shadow:0 10px 34px rgba(0,0,0,.26);pointer-events:none;}
+  .loop-rail-pic::after{content:"";position:absolute;inset:0;border:7px solid #5B60F0;border-radius:38px;}
+  .loop-rail-pic img{width:100%;height:100%;object-fit:cover;display:block;}
+  .loop-rail-tile.is-waiting{visibility:hidden;}
+  .loop-rail-more{display:flex;align-items:center;justify-content:center;background:#CFD1FF;color:#292D91;font-size:14px;font-weight:700;}
+  /* "+": sits where the next reaction lands, and steps down as each arrives */
+  .loop-rail-add{position:relative;display:flex;align-items:center;justify-content:center;background:var(--bg);border:1.5px dashed rgba(255,255,255,.28);color:#8E91A3;font-size:20px;line-height:1;transition:translate .6s cubic-bezier(.22,.61,.36,1);}
   #site.light .loop-rail-add{border-color:#A9A69C;color:#8E8E8E;}
+  @media (max-width:900px){.loop-feed-scene.has-rail{--rx-dx:73px;}}
   /* GIF comment: the newest plays under its line, inside 128x72, r10. */
   .ftask-gifnote{color:#6B6E85;font-weight:600;}
   .ftask-gif{margin:6px 0 2px;display:inline-block;vertical-align:top;}
@@ -4255,28 +4265,28 @@ function toggleMode() {
   const LOOP_EX = {
     mind: { emoji:'📖', name:'Read a Few Pages', time:'9:30 PM', repeat:DAILY,
       photo:PCI+'Read a Few Pages_Dylan.jpg', by:'Dylan', posted:'10:05 PM',
-      flexes:1, flexBy:['Klaudia'], reactions:['Klaudia'],
+      flexes:1, flexBy:['Klaudia'], reactions:[1,4],
       comments:[['Klaudia','what are you reading? 👀','VEsfbW0pBu145PPhOi']] },
     movement: { emoji:'👟', name:'Walk 10,000 Steps', time:'7:00 AM', repeat:DAILY,
       photo:SL+'Walk 10000 Steps_Kyle.JPG', by:'Kyle', posted:'10:10 PM',
       flexes:11, flexBy:['Dylan','Mike','Gisela'], commentCount:7,
-      reactions:['Mike','Gisela','Kev','Leila','Sabi','Rachael','Richard'],
+      reactions:[6,5],
       comments:[['Rachael','whoa ...that\'s a lot! 😮','older'],['Dylan','👏 👏 👏'],['Richard','way to go!','l0MYNedFQt7vUzW1i']] },
     nutrition: { emoji:'🥗', name:'Sunday Meal Prep', time:'5:00 PM', repeat:'Repeats Weekly on Sun',
       photo:SL+'Sunday Meal Prep_Klaudia.jpg', by:'Klaudia', posted:'6:40 PM',
-      flexes:3, flexBy:['Dylan','Mike','Leila'], reactions:['Gisela','Mike'],
+      flexes:3, flexBy:['Dylan','Mike','Leila'], reactions:[7],
       comments:[['Dylan','chef mode 👩‍🍳'],['Gisela','save me one 😋','i1R4m3QGKlGy479tiY']] },
     nature: { emoji:'☀️', name:'Get Morning Sunlight', time:'8:00 AM', repeat:DAILY,
       photo:SL+'Get Morning Sunlight_Vanessa.jpg', by:'Vanessa', posted:'8:25 AM',
-      flexes:4, flexBy:['Dylan','Gisela','Richard'], reactions:['Richard','Gisela'],
+      flexes:4, flexBy:['Dylan','Gisela','Richard'], reactions:[4,2],
       comments:[['Gisela','so beautiful 😍'],['Dylan','what a view!'],['Richard','','zhRA0okWxTGiu78uSk']] },
     hobbies: { emoji:'🎸', name:'Play 15 Min of Guitar', time:'7:30 PM', repeat:DAILY,
       photo:PCI+'Pick Up the Guitar_Manny.jpg', by:'Manny', posted:'7:50 PM',
-      flexes:3, flexBy:['Dylan','Kev','Sabi'], reactions:['Kev','Sabi','Leila'],
+      flexes:3, flexBy:['Dylan','Kev','Sabi'], reactions:[8,9],
       comments:[['Dylan','🤘🤘'],['Kev','play us something next time 🎶','sSfxdaLf3tive']] },
     rest: { emoji:'🛏️', name:'In Bed by 10:30', time:'10:30 PM', repeat:DAILY,
       photo:SL+'In Bed by 1030_Klaudia.jpg', by:'Klaudia', posted:'10:24 PM',
-      flexes:1, flexBy:['Dylan'], reactions:['Dylan'],
+      flexes:1, flexBy:['Dylan'], reactions:[],
       comments:[['Dylan','the dog beat you to it 😂','mkhMTALnrYRLnuoe5P']] }
   };
   function esc(t) { return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
@@ -4364,23 +4374,145 @@ function toggleMode() {
   // Reactions (lib/widgets/reaction_rail.dart): your circle's own photos and
   // GIFs stand down the post's timeline under its check marker, beside the
   // card, oldest first. At most 5 tiles, a "+N" first taking the oldest; a
-  // dashed "+" ends the rail on a friend's post (never on your own).
-  // OFF until real reaction selfies are collected (Dylan, 2026-12-06): the
-  // avatars below are only stand-ins. Flip SHOW_REACTIONS to bring it back.
-  const SHOW_REACTIONS = false;
+  // dashed "+" ends the rail.
+  // Nobody reacts to their own post: a photo named below is dropped from that
+  // person's card, and nobody appears twice on one. A blank name can't be
+  // checked, so look before moving that photo to another post.
+  // LOOP_EX picks photos by number, and the mood has to fit the post (Dylan,
+  // 2026-12-26). Bedtime gets none on purpose.
+  //   1 soft smile · 2 finger heart · 4 outdoor thumbs up · 5 "ooh" thumbs up
+  //   6 jaw drop · 7 impressed brow · 8 rock face · 9 wide-eyed grin
+  const RX = 'assets/Reactions/';
+  const RX_PHOTOS = {
+    1: 'Klaudia', 2: 'Klaudia', 4: '', 5: '', 6: '', 7: 'Dylan', 8: '', 9: ''
+  };
+  function reactionsFor(ex) {
+    const seen = {};
+    return (ex.reactions || []).filter(function (id) {
+      const who = RX_PHOTOS[id];
+      if (!who) return true;
+      if (who === ex.by || seen[who]) return false;
+      return (seen[who] = true);
+    });
+  }
   const markerSVG = '<svg class="loop-rail-marker" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M11.9688 21.9375C17.4743 21.9375 21.9375 17.4743 21.9375 11.9688C21.9375 6.46316 17.4743 2 11.9688 2C6.46316 2 2 6.46316 2 11.9688C2 17.4743 6.46316 21.9375 11.9688 21.9375Z" stroke="#6F75FF" stroke-width="2.0625"/><path d="M11.9688 19.8687C16.3319 19.8687 19.8688 16.3318 19.8688 11.9687C19.8688 7.60568 16.3319 4.06873 11.9688 4.06873C7.6058 4.06873 4.06885 7.60568 4.06885 11.9687C4.06885 16.3318 7.6058 19.8687 11.9688 19.8687Z" fill="#6F75FF"/><path d="M9.21875 11.9688L11.2788 14.0288L15.4087 9.90875" stroke="white" stroke-width="1.375" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function railMarkup(ex) {
-    if (!SHOW_REACTIONS) return '';
-    const all = ex.reactions || [];
+    const all = reactionsFor(ex);
+    if (!all.length) return '';
     const MAX = 5;
     const shown = all.length > MAX ? all.slice(all.length - (MAX - 1)) : all;
     const more = all.length - shown.length;
     let tiles = more ? '<div class="loop-rail-more">+' + more + '</div>' : '';
-    tiles += shown.map(function (n) {
-      return '<div class="loop-rail-tile"><img src="' + AV + FACE[n] + '" alt="' + n + '\'s reaction" loading="lazy" decoding="async"></div>';
+    tiles += shown.map(function (id) {
+      return '<button type="button" class="loop-rail-tile" aria-label="' + (RX_PHOTOS[id] ? RX_PHOTOS[id] + '\'s reaction' : 'A reaction from the circle') + '"><span class="loop-rail-pic">' +
+        '<img src="' + RX + 'Reaction_' + id + '.jpg" alt="" decoding="async"></span></button>';
     }).join('');
-    if (ex.by !== 'Dylan') tiles += '<div class="loop-rail-add" aria-hidden="true">+</div>';
+    // The app hides the "+" on your own post; here every rail ends in one, since
+    // whoever is reading the page isn't Dylan.
+    tiles += '<div class="loop-rail-add" aria-hidden="true">+</div>';
     return '<div class="loop-rail">' + markerSVG + '<div class="loop-rail-tiles">' + tiles + '</div></div>';
+  }
+
+  // How the reactions move. First time the rail is in view, each one blows up
+  // beside the card, wiggles, and drops into its place, one after another.
+  // After that it is the app's own hello (lib/widgets/reaction_nudge.dart):
+  // the tiles nod top to bottom and the "+" wiggles last, once per return.
+  // The degrees, stops and nod numbers are the app's; leave them matched.
+  // A tap pops one again. Reduced motion: they are simply there.
+  const RX_POP_MS = 1900, RX_NEXT_MS = 1250, RX_DWELL_MS = 450;
+  let railOff = null;
+  function wireRail(root) {
+    if (railOff) { railOff(); railOff = null; }
+    const rail = root.querySelector('.loop-rail');
+    if (!rail || gifStill || !rail.animate || !('IntersectionObserver' in window)) return;
+    const tiles = Array.from(rail.querySelectorAll('.loop-rail-tile'));
+    const add = rail.querySelector('.loop-rail-add');
+    let timers = [], dwell = null, arrived = false, busy = false;
+    const later = function (fn, ms) { timers.push(setTimeout(fn, ms)); };
+    const stepAdd = function (left) { if (add) add.style.translate = left ? '0 ' + (-77 * left) + 'px' : ''; };
+
+    tiles.forEach(function (t) { t.classList.add('is-waiting'); });
+    stepAdd(tiles.length);
+
+    function pop(tile, arriving) {
+      const css = getComputedStyle(root);
+      const rest = parseFloat(css.getPropertyValue('--rx-rest'));
+      const dx = css.getPropertyValue('--rx-dx').trim();
+      // keep the blown-up picture (253px tall) clear of the fixed nav
+      const box = tile.getBoundingClientRect();
+      const dy = Math.max(0, 84 + 134 - (box.top + box.height / 2));
+      const at = function (x, scale, deg) { return 'translate(' + x + ',' + (x === dx ? dy : 0) + 'px) scale(' + scale + ') rotate(' + deg + 'deg)'; };
+      const home = at('0px', rest, 0);
+      tile.classList.remove('is-waiting');
+      tile.classList.add('is-popping');
+      const anim = tile.firstChild.animate([
+        { offset: 0,   transform: arriving ? at('0px', rest * .4, 0) : home, opacity: arriving ? 0 : 1, easing: 'cubic-bezier(.2,.8,.3,1)' },
+        { offset: .16, transform: at(dx, 1.06, -7), opacity: 1, easing: 'ease-in-out' },
+        { offset: .27, transform: at(dx, 1.04, 6), easing: 'ease-in-out' },
+        { offset: .38, transform: at(dx, 1.01, -3.5), easing: 'ease-in-out' },
+        { offset: .48, transform: at(dx, 1, 1.5), easing: 'ease-in-out' },
+        { offset: .56, transform: at(dx, 1, 0), easing: 'linear' },
+        { offset: .64, transform: at(dx, 1, 0), easing: 'cubic-bezier(.5,0,.2,1)' },
+        { offset: .88, transform: at('0px', rest * .94, 0), easing: 'ease-out' },
+        { offset: 1,   transform: home, opacity: 1 }
+      ], { duration: RX_POP_MS });
+      anim.onfinish = anim.oncancel = function () { tile.classList.remove('is-popping'); };
+    }
+
+    function hello() {
+      if (busy) return;
+      busy = true;
+      const n = tiles.length;
+      tiles.forEach(function (t, i) {
+        t.animate([
+          { offset: 0,   transform: 'none' },
+          { offset: .40, transform: 'scale(1.13) rotate(3deg)' },
+          { offset: .72, transform: 'scale(1.05) rotate(-1.5deg)' },
+          { offset: 1,   transform: 'none' }
+        ], { duration: 440, delay: i * 110, easing: 'ease-out' });
+      });
+      if (add) {
+        const blue = { borderColor: '#6F75FF', color: '#6F75FF' };
+        add.animate([
+          { offset: 0,   transform: 'none' },
+          Object.assign({ offset: .22, transform: 'scale(1.22) rotate(-7deg)' }, blue),
+          Object.assign({ offset: .42, transform: 'scale(1.20) rotate(6deg)' }, blue),
+          Object.assign({ offset: .62, transform: 'scale(1.12) rotate(-3.5deg)' }, blue),
+          Object.assign({ offset: .80, transform: 'scale(1.04) rotate(1.5deg)' }, blue),
+          { offset: 1,   transform: 'none' }
+        ], { duration: 820, delay: n * 110 + 80, easing: 'ease-out' });
+      }
+      later(function () { busy = false; }, n * 110 + 900);
+    }
+
+    function arrive() {
+      arrived = busy = true;
+      tiles.forEach(function (t, i) {
+        later(function () { pop(t, true); }, i * RX_NEXT_MS);
+        // the "+" makes room just as the picture heads for its place
+        later(function () { stepAdd(tiles.length - 1 - i); }, i * RX_NEXT_MS + RX_POP_MS * .55);
+      });
+      later(function () { busy = false; hello(); }, (tiles.length - 1) * RX_NEXT_MS + RX_POP_MS + 350);
+    }
+
+    tiles.forEach(function (t) {
+      t.addEventListener('click', function () { if (!busy && !t.classList.contains('is-popping')) pop(t, false); });
+    });
+
+    const io = new IntersectionObserver(function (es) {
+      clearTimeout(dwell);
+      if (!es[es.length - 1].isIntersecting) return;
+      dwell = setTimeout(function () {
+        if (arrived) { hello(); return; }
+        // Never blow up a half-loaded picture; a failed one still gets its turn.
+        Promise.all(tiles.map(function (t) {
+          return t.querySelector('img').decode().catch(function () {});
+        })).then(function () { if (!arrived && railOff === off) arrive(); });
+      }, RX_DWELL_MS);
+    }, { threshold: .6 });
+    io.observe(rail);
+    function off() { io.disconnect(); clearTimeout(dwell); timers.forEach(clearTimeout); }
+    railOff = off;
   }
 
   // GIF comments (comment_preview_strip.dart): only the NEWEST GIF plays,
@@ -4408,9 +4540,11 @@ function toggleMode() {
   }
 
   function renderFeed(ex) {
-  document.getElementById('loop-feed-scene').classList.toggle('has-rail', SHOW_REACTIONS);
-  document.getElementById('loop-feed-scene').innerHTML = (
-    '<div class="loop-feed-row">' + railMarkup(ex) +
+  const scene = document.getElementById('loop-feed-scene');
+  const rail = railMarkup(ex);
+  scene.classList.toggle('has-rail', !!rail);
+  scene.innerHTML = (
+    '<div class="loop-feed-row">' + rail +
     '<div class="loop-feed-halo">' +
       '<div class="loop-feed-card">' +
         // Poster identity leads the card, left of the time pill, so the card
@@ -4438,6 +4572,7 @@ function toggleMode() {
     '</div>' +
     '</div>'
   );
+  wireRail(scene);
   }
 
   // Render the default, then follow the domain cards: the card tapped last
