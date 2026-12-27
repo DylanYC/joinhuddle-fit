@@ -422,10 +422,10 @@
      tiles are 32px and stand beside the card; here they are 52px and overlap
      its left edge by 12px (Dylan, 2026-12-26), which only ever covers the
      card's own padding, never the photo or the words.
-     Each picture is LAID OUT at its popped size (190px) and scaled down to
+     Each picture is LAID OUT at its popped size (124px) and scaled down to
      rest, so it is sharp when it blows up; its stroke, corners and shadow are
      therefore 1/--rx-rest of what they look like at rest. */
-  .loop-feed-scene.has-rail{width:328px;--rx-rest:.2737;--rx-dx:9px;}
+  .loop-feed-scene.has-rail{width:328px;--rx-rest:.4194;--rx-dx:9px;}
   .loop-feed-row{display:flex;align-items:flex-start;}
   .loop-feed-row .loop-feed-halo{flex:1;min-width:0;}
   .loop-rail{position:relative;z-index:2;width:40px;flex-shrink:0;padding-top:4px;}
@@ -437,16 +437,16 @@
   .loop-rail-tile{appearance:none;border:0;padding:0;background:none;position:relative;display:block;cursor:pointer;-webkit-tap-highlight-color:transparent;}
   .loop-rail-tile.is-popping{z-index:3;}
   .loop-rail-tile:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
-  .loop-rail-pic{position:absolute;left:50%;top:50%;width:190px;height:253px;margin:-126.5px 0 0 -95px;transform:scale(var(--rx-rest));
-    border-radius:38px;overflow:hidden;background:#CFD1FF;box-shadow:0 10px 34px rgba(0,0,0,.26);pointer-events:none;}
-  .loop-rail-pic::after{content:"";position:absolute;inset:0;border:7px solid #5B60F0;border-radius:38px;}
+  .loop-rail-pic{position:absolute;left:50%;top:50%;width:124px;height:165px;margin:-82.5px 0 0 -62px;transform:scale(var(--rx-rest));
+    border-radius:25px;overflow:hidden;background:#CFD1FF;box-shadow:0 7px 22px rgba(0,0,0,.26);pointer-events:none;}
+  .loop-rail-pic::after{content:"";position:absolute;inset:0;border:4.5px solid #5B60F0;border-radius:25px;}
   .loop-rail-pic img{width:100%;height:100%;object-fit:cover;display:block;}
   .loop-rail-tile.is-waiting{visibility:hidden;}
   .loop-rail-more{display:flex;align-items:center;justify-content:center;background:#CFD1FF;color:#292D91;font-size:14px;font-weight:700;}
   /* "+": sits where the next reaction lands, and steps down as each arrives */
   .loop-rail-add{position:relative;display:flex;align-items:center;justify-content:center;background:var(--bg);border:1.5px dashed rgba(255,255,255,.28);color:#8E91A3;font-size:20px;line-height:1;transition:translate .6s cubic-bezier(.22,.61,.36,1);}
   #site.light .loop-rail-add{border-color:#A9A69C;color:#8E8E8E;}
-  @media (max-width:900px){.loop-feed-scene.has-rail{--rx-dx:73px;}}
+  @media (max-width:900px){.loop-feed-scene.has-rail{--rx-dx:40px;}}
   /* GIF comment: the newest plays under its line, inside 128x72, r10. */
   .ftask-gifnote{color:#6B6E85;font-weight:600;}
   .ftask-gif{margin:6px 0 2px;display:inline-block;vertical-align:top;}
@@ -4438,9 +4438,9 @@ function toggleMode() {
       const css = getComputedStyle(root);
       const rest = parseFloat(css.getPropertyValue('--rx-rest'));
       const dx = css.getPropertyValue('--rx-dx').trim();
-      // keep the blown-up picture (253px tall) clear of the fixed nav
+      // keep the blown-up picture (165px tall) clear of the fixed nav
       const box = tile.getBoundingClientRect();
-      const dy = Math.max(0, 84 + 134 - (box.top + box.height / 2));
+      const dy = Math.max(0, 84 + 88 - (box.top + box.height / 2));
       const at = function (x, scale, deg) { return 'translate(' + x + ',' + (x === dx ? dy : 0) + 'px) scale(' + scale + ') rotate(' + deg + 'deg)'; };
       const home = at('0px', rest, 0);
       tile.classList.remove('is-waiting');
