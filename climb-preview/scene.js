@@ -14,9 +14,9 @@ const sample = l => STOPS.map(t => { for (let i = 1; i < l.length; i++) if (t <=
 const MT = { winter: ['#8E93F6', '#575DD3', '#3338A6', '#262B94'], spring: ['#8E93F6', '#5A74D2', '#3C8C96', '#2F8A6C'] };
 const HILL = { winter: '#7378EA', spring: '#7CCB92' }, SNOW = { winter: 1, spring: .7 };
 const LOW = {
-  sunrise: { sky: [[0, '#4C69C8'], [.26, '#6B80D2'], [.62, '#E9A9C0'], [1, '#FFDDB0']], warm: ['#FFB9A6', .95, '#E79CC4', .4], snow: ['#FFF6F0', '#FFC4C8'], far: ['#A08CD2', '#E3A9C6'], near: ['#8374C6', '#B58BCB'], cloud: ['#FFFFFF', '#FBC9C6', '#EE9FAE'], tint: ['#FFB3B0', .26, '#7A4FB0', .12], glow: ['#FFE7BE', .75], fog: '#FFE9E6' },
+  sunrise: { sky: [[0, '#4C69C8'], [.3, '#566DC9'], [.62, '#E9A9C0'], [1, '#FFDDB0']], warm: ['#FFB9A6', .95, '#E79CC4', .4], snow: ['#FFF6F0', '#FFC4C8'], far: ['#A08CD2', '#E3A9C6'], near: ['#8374C6', '#B58BCB'], cloud: ['#FFFFFF', '#FBC9C6', '#EE9FAE'], tint: ['#FFB3B0', .26, '#7A4FB0', .12], glow: ['#FFE7BE', .75], fog: '#FFE9E6' },
   sunset: { sky: [[0, '#35357F'], [.27, '#65489B'], [.6, '#E8698A'], [1, '#FFB068']], warm: ['#FF8F5E', 1, '#E0608F', .55], snow: ['#FFE6D2', '#FF9C86'], far: ['#8C4F9C', '#D86C90'], near: ['#643F96', '#93508F'], cloud: ['#FFE3CF', '#FF9F85', '#C95F8C'], tint: ['#FF7A6B', .3, '#5A2A86', .3], glow: ['#FFC274', .75], fog: '#FFD3C2' },
-  day: { sky: [[0, '#3F78DB'], [.55, '#8E9FE6'], [1, '#DADCF3']], warm: ['#FFAE93', .85, '#C98BD0', .25], snow: ['#FFF8F3', '#FFD3C2'], far: ['#868FDD', '#A9B1EA'], near: ['#656DCD', '#8D95E0'], cloud: ['#FFFFFF', '#CBD7FA', '#A9BBF2'], tint: ['#FFB3B0', 0, '#7A4FB0', 0], glow: ['#FFE7BE', 0], fog: '#EEF1FF' }
+  day: { sky: [[0, '#3463C8'], [.26, '#5277D2'], [.6, '#98A5E8'], [1, '#DADCF3']], warm: ['#FFAE93', .85, '#C98BD0', .25], snow: ['#FFF8F3', '#FFD3C2'], far: ['#868FDD', '#A9B1EA'], near: ['#656DCD', '#8D95E0'], cloud: ['#FFFFFF', '#CBD7FA', '#A9BBF2'], tint: ['#FFB3B0', 0, '#7A4FB0', 0], glow: ['#FFE7BE', 0], fog: '#EEF1FF' }
 };
 const palette = (time, season) => {
   const l = LOW[time];
@@ -57,7 +57,7 @@ class ClimbScene {
   fit(w, h) {
     this.w = w; this.h = h; this.d = Math.min(2, devicePixelRatio || 1, Math.sqrt(MOST / (w * h))); this.el.width = Math.round(w * this.d); this.el.height = Math.round(h * this.d);
     const { u, x, y, copy } = this.view(w, h); this.u = u; this.ox = x; this.oy = y; this.L = -x / u; this.R = (w - x) / u; this.T = -y / u; this.B = (h - y) / u; this.copy = copy ? (copy - x) / u : null;
-    this.back = []; this.mount = []; this.still = this.sp = this.top = null; this.fogBake();
+    this.back = []; this.mount = []; this.still = this.sp = this.top = null; this.fogBake(); this.shadeBake();
   }
 
   // ---- painting once ---------------------------------------------------------
@@ -107,6 +107,11 @@ class ClimbScene {
     }
     if (c.prints) this.top = this.layer(this.d, -1e4, () => { this.prints(c); this.text(c.title[0], 207, 24, 46, 800, '#fff', 1, -1.1); this.text(c.title[1], 207, 54, 18.5, 600, '#fff'); });
   }
+  /** Soft shading behind the page's own words: [left, top, width, height, strength] in CSS pixels, painted under everything but the sky. */
+  shadeBake() {
+    const q = this.cast.shade?.(); this.shade = null; if (!q) return; const [x, y, w, h, o] = q, e = document.createElement('canvas'), W = e.width = Math.ceil(w / 2), H = e.height = Math.ceil(h / 2), f = e.getContext('2d'); f.translate(W / 2, H / 2); f.scale(1, H / W);
+    const r = f.createRadialGradient(0, 0, 0, 0, 0, W / 2); for (let i = 0; i <= 16; i++) r.addColorStop(i / 16, `rgba(22,30,110,${o * (1 - smooth(i / 16))})`); f.fillStyle = r; f.fillRect(-W, -W, W * 2, W * 2); const { u, ox, oy } = this; this.shade = { e, x: (x - ox) / u, y: (y - oy) / u, w: w / u, h: h / u };
+  }
   fogBake() {
     const Z = this.R - this.L, k = this.u / 4, n = Math.max(2, Math.round(Z / 300)), pad = 60, top = Math.max(this.T, 250); this.fogEl = document.createElement('canvas'); this.fogEl.width = Math.ceil(Z * k); this.fogEl.height = Math.ceil((this.B - top) * k); this.fogTop = top; this.fogK = k;
     const e = document.createElement('canvas'), f = e.getContext('2d'); e.width = Math.ceil((Z + pad * 2) * k); e.height = Math.ceil(110 * 5 * k); f.scale(k, k);
@@ -119,7 +124,7 @@ class ClimbScene {
     if (!this.w) return; while (!this.still && this.prepare()); if (!this.sp) this.prepare();
     const g = this.g = this.main, { u, d, ox, oy } = this, t = clamp(s.time, 0, 2), i = t < 1 || t === 1 && !this.back[2] ? 0 : 1, f = smooth(t - i), r = smooth(s.reached || 0); this.now = now; this.dt = dt;
     g.setTransform(d * u, 0, 0, d * u, ox * d, oy * d); g.imageSmoothingQuality = 'low';
-    const only = !this.back[i]; if (!only) this.put(this.back[i]); this.put(this.back[i + 1], only ? 1 : f); if (this.sp) { this.rays(r); this.clouds(i, only ? 1 : f); } if (!only) this.put(this.mount[i]); this.put(this.mount[i + 1], only ? 1 : f); this.put(this.still);
+    const only = !this.back[i]; if (!only) this.put(this.back[i]); this.put(this.back[i + 1], only ? 1 : f); if (this.shade) this.put(this.shade); if (this.sp) { this.rays(r); this.clouds(i, only ? 1 : f); } if (!only) this.put(this.mount[i]); this.put(this.mount[i + 1], only ? 1 : f); this.put(this.still);
     if (this.cast.pics) { this.run(0, s.score / this.cast.goal, '#FFD75E', 5); if (this.sp) { this.stamp('sign', 138, 520 + this.geo.foot); this.places(s); } }
     if (s.fog) this.fog(s, i, f);
     this.flag(r); if (this.sp) { this.reward(r); if (this.top) this.put(this.top); if (this.cast.faces) this.faces(s, r); }
@@ -193,7 +198,7 @@ class ClimbScene {
   }
   start(s, ground) {
     const g = this.g, winter = s.season === 'winter'; g.save(); g.translate(91, -7 + this.geo.foot);
-    if (ground) { g.fillStyle = css(this.p.hill); g.fill(P('startHill')); g.fillStyle = 'rgba(255,255,255,.16)'; g.fill(P('startHillLight')); g.restore(); return; }
+    if (ground) { const deep = mix(this.p.hill, this.p.mountain[3], .62); g.fillStyle = this.lin(0, 580, 0, 800, [this.p.hill, deep]); g.fill(P('startHill')); g.fillStyle = this.lin(0, 560, 0, 740, [[255, 255, 255, .16], [255, 255, 255, 0]]); g.fill(P('startHillLight')); g.restore(); return; }
     g.save(); if (winter) { g.translate(-1, 5); g.fillStyle = '#1B1F7C'; for (const k of ['treeBig', 'treeSmall', 'treeTrunks']) g.fill(P(k)); }
     else { g.translate(-4, 5); const dot = (x, y, r, col) => { g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }; for (const [x, y, r, a, b] of [[8, 522, 7, '#F3A3C4', '#FFC9DD'], [21, 515, 8.5, '#F7B2CE', '#FFD9E7']]) { g.fillStyle = '#6B4433'; g.fillRect(x - 1.2, y + r * .4, 2.4, 541 - (x < 12 ? -2 : 2) - y - r * .4); dot(x, y, r, a); dot(x - r * .75, y + r * .45, r * .72, a); dot(x + r * .75, y + r * .45, r * .72, a); dot(x - r * .3, y - r * .25, r * .5, b); } for (const [x, y] of [[4, 549], [16, 545], [29, 547], [52, 544], [64, 547]]) dot(x, y, 1.7, '#FFE3EE'); }
     g.restore(); g.lineCap = 'round'; for (const [dx, w, col] of [[0, 4.4, '#D98B3A'], [-1, 1.6, '#F3B567']]) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(41 + dx, 538); g.lineTo(41 + dx, 500); g.stroke(); }

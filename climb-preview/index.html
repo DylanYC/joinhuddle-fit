@@ -2417,38 +2417,46 @@
 </style>
 <style>
 /* the climb, preview */
-.cp-card{width:320px;max-width:100%;height:500px;border-radius:22px;overflow:hidden;background:#5a74d2;box-shadow:0 24px 60px rgba(0,0,0,0.18);}
-.cp-card canvas,.cp-stage canvas{display:block;width:100%;height:100%;}
-html.cp-on-big .cp-small{display:none;}
-html:not(.cp-on-big) .cp-big{display:none;}
-.cp-big{height:240vh;position:relative;margin:40px 0 56px;text-align:left;}
-.cp-big::before{content:"";position:absolute;inset:-2px 0 auto;height:104px;z-index:3;pointer-events:none;background:var(--bg);-webkit-mask-image:linear-gradient(#000 4px,rgba(0,0,0,.74) 25%,rgba(0,0,0,.35) 55%,rgba(0,0,0,.1) 80%,transparent);mask-image:linear-gradient(#000 4px,rgba(0,0,0,.74) 25%,rgba(0,0,0,.35) 55%,rgba(0,0,0,.1) 80%,transparent);}
-.cp-stage{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;color:#fff;background:#3a50a4;}
-.cp-stage canvas{position:absolute;inset:0;}
-.cp-clear{position:absolute;top:0;height:100vh;height:100svh;visibility:hidden;}
-.cp-stage::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(118deg,rgba(24,26,92,.56),rgba(24,26,92,.38) 26%,rgba(24,26,92,0) 50%);}
-.cp-wrap{position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:max(112px,14vh) 56px 0;}
+/* --rise: sky coming out of the page above the screen. --tail: mountain sinking into mist below it. */
+.cp-big{--rise:62vh;--tail:54vh;--page:var(--bg);--glow:214,204,246;position:relative;z-index:0;text-align:left;
+  height:calc(var(--rise) + 100vh + var(--tail) + 130vh);height:calc(var(--rise) + 100lvh + var(--tail) + 130vh);margin:-70px 0 calc(var(--tail) * -.26);}
+#site:not(.light) .cp-big{--glow:84,52,122;}
+/* z-index -1 (inside .cp-big's own stack) keeps iPhone Safari from filling in a solid bar behind its address bar */
+.cp-stage{z-index:-1;position:sticky;top:calc(var(--rise) * -1);height:calc(var(--rise) + 100vh + var(--tail));height:calc(var(--rise) + 100lvh + var(--tail));overflow:hidden;color:#fff;}
+.cp-stage>i{position:absolute;left:0;right:0;display:block;pointer-events:none;}
+.cp-stage canvas{position:absolute;left:0;top:var(--rise);width:100%;height:calc(100vh + var(--tail));height:calc(100lvh + var(--tail));display:block;}
+.cp-stage .cp-clear{top:0;height:100vh;height:100svh;visibility:hidden;}
+.cp-dawn{overflow:hidden;top:0;height:calc(var(--rise) + 1px);background:linear-gradient(#050510 0%,#050612 6.25%,#060717 12.5%,#08091e 18.75%,#0a0d26 25%,#0e1232 31.25%,#121842 37.5%,#171f54 43.75%,#1d2866 50%,#233077 56.25%,#283884 62.5%,#2f4293 68.75%,#374da2 75%,#3f57b0 81.25%,#4560bc 87.5%,#4a67c5 93.75%,#4c69c8 100%);}
+.light .cp-dawn{background:linear-gradient(#f4f4f8 0%,#f3f3f8 5%,#f2eff8 10%,#f0ebf8 15%,#ede6f7 20%,#e9e1f6 25%,#e4dbf4 30%,#ded5f3 35%,#d5cff1 40%,#ccc8f0 45%,#c2c1ee 50%,#b8baec 55%,#adb2e9 60%,#a1aae6 65%,#94a2e2 70%,#8699de 75%,#7a90da 80%,#6c85d5 85%,#5d78cf 90%,#516dca 95%,#4c69c8 100%);}
+/* behind the words, soft on every side so it has no edge of its own */
+.cp-shade{position:absolute;display:block;left:50%;width:1040px;height:640px;top:calc(var(--rise) + max(112px,14vh) - 245px);margin-left:calc(min(50vw,560px) * -1 - 264px);opacity:.3;background:radial-gradient(closest-side,rgba(22,30,110,1.000) 0%,rgba(22,30,110,0.957) 12.5%,rgba(22,30,110,0.844) 25%,rgba(22,30,110,0.684) 37.5%,rgba(22,30,110,0.500) 50%,rgba(22,30,110,0.316) 62.5%,rgba(22,30,110,0.156) 75%,rgba(22,30,110,0.043) 87.5%,rgba(22,30,110,0.000) 100%);}
+/* banks of mist in the page's own colour, with the evening's colour just ahead of them */
+.cp-mist{background:var(--page);}
+.cp-stage>.cp-mist{left:-9%;right:-9%;}
+.cp-mist-top{top:0;height:var(--rise);-webkit-mask-image:radial-gradient(ellipse 36% 20% at 12% 16%,rgba(0,0,0,0.700) 0%,rgba(0,0,0,0.670) 12.5%,rgba(0,0,0,0.591) 25%,rgba(0,0,0,0.479) 37.5%,rgba(0,0,0,0.350) 50%,rgba(0,0,0,0.221) 62.5%,rgba(0,0,0,0.109) 75%,rgba(0,0,0,0.030) 87.5%,rgba(0,0,0,0.000) 100%),radial-gradient(ellipse 40% 18% at 46% 10%,rgba(0,0,0,0.700) 0%,rgba(0,0,0,0.670) 12.5%,rgba(0,0,0,0.591) 25%,rgba(0,0,0,0.479) 37.5%,rgba(0,0,0,0.350) 50%,rgba(0,0,0,0.221) 62.5%,rgba(0,0,0,0.109) 75%,rgba(0,0,0,0.030) 87.5%,rgba(0,0,0,0.000) 100%),radial-gradient(ellipse 38% 22% at 84% 20%,rgba(0,0,0,0.700) 0%,rgba(0,0,0,0.670) 12.5%,rgba(0,0,0,0.591) 25%,rgba(0,0,0,0.479) 37.5%,rgba(0,0,0,0.350) 50%,rgba(0,0,0,0.221) 62.5%,rgba(0,0,0,0.109) 75%,rgba(0,0,0,0.030) 87.5%,rgba(0,0,0,0.000) 100%),radial-gradient(ellipse 30% 15% at 28% 34%,rgba(0,0,0,0.340) 0%,rgba(0,0,0,0.325) 12.5%,rgba(0,0,0,0.287) 25%,rgba(0,0,0,0.232) 37.5%,rgba(0,0,0,0.170) 50%,rgba(0,0,0,0.108) 62.5%,rgba(0,0,0,0.053) 75%,rgba(0,0,0,0.015) 87.5%,rgba(0,0,0,0.000) 100%),radial-gradient(ellipse 34% 16% at 70% 40%,rgba(0,0,0,0.300) 0%,rgba(0,0,0,0.287) 12.5%,rgba(0,0,0,0.253) 25%,rgba(0,0,0,0.205) 37.5%,rgba(0,0,0,0.150) 50%,rgba(0,0,0,0.095) 62.5%,rgba(0,0,0,0.047) 75%,rgba(0,0,0,0.013) 87.5%,rgba(0,0,0,0.000) 100%);mask-image:radial-gradient(ellipse 36% 20% at 12% 16%,rgba(0,0,0,0.700) 0%,rgba(0,0,0,0.670) 12.5%,rgba(0,0,0,0.591) 25%,rgba(0,0,0,0.479) 37.5%,rgba(0,0,0,0.350) 50%,rgba(0,0,0,0.221) 62.5%,rgba(0,0,0,0.109) 75%,rgba(0,0,0,0.030) 87.5%,rgba(0,0,0,0.000) 100%),radial-gradient(ellipse 40% 18% at 46% 10%,rgba(0,0,0,0.700) 0%,rgba(0,0,0,0.670) 12.5%,rgba(0,0,0,0.591) 25%,rgba(0,0,0,0.479) 37.5%,rgba(0,0,0,0.350) 50%,rgba(0,0,0,0.221) 62.5%,rgba(0,0,0,0.109) 75%,rgba(0,0,0,0.030) 87.5%,rgba(0,0,0,0.000) 100%),radial-gradient(ellipse 38% 22% at 84% 20%,rgba(0,0,0,0.700) 0%,rgba(0,0,0,0.670) 12.5%,rgba(0,0,0,0.591) 25%,rgba(0,0,0,0.479) 37.5%,rgba(0,0,0,0.350) 50%,rgba(0,0,0,0.221) 62.5%,rgba(0,0,0,0.109) 75%,rgba(0,0,0,0.030) 87.5%,rgba(0,0,0,0.000) 100%),radial-gradient(ellipse 30% 15% at 28% 34%,rgba(0,0,0,0.340) 0%,rgba(0,0,0,0.325) 12.5%,rgba(0,0,0,0.287) 25%,rgba(0,0,0,0.232) 37.5%,rgba(0,0,0,0.170) 50%,rgba(0,0,0,0.108) 62.5%,rgba(0,0,0,0.053) 75%,rgba(0,0,0,0.015) 87.5%,rgba(0,0,0,0.000) 100%),radial-gradient(ellipse 34% 16% at 70% 40%,rgba(0,0,0,0.300) 0%,rgba(0,0,0,0.287) 12.5%,rgba(0,0,0,0.253) 25%,rgba(0,0,0,0.205) 37.5%,rgba(0,0,0,0.150) 50%,rgba(0,0,0,0.095) 62.5%,rgba(0,0,0,0.047) 75%,rgba(0,0,0,0.013) 87.5%,rgba(0,0,0,0.000) 100%);}
+.cp-mist-low{bottom:-3px;height:calc(var(--tail) + 3px);-webkit-mask-image:radial-gradient(ellipse 34% 22% at 6% 52%,rgba(0,0,0,0.700) 0%,rgba(0,0,0,0.670) 12.5%,rgba(0,0,0,0.591) 25%,rgba(0,0,0,0.479) 37.5%,rgba(0,0,0,0.350) 50%,rgba(0,0,0,0.221) 62.5%,rgba(0,0,0,0.109) 75%,rgba(0,0,0,0.030) 87.5%,rgba(0,0,0,0.000) 100%),radial-gradient(ellipse 36% 22% at 33% 42%,rgba(0,0,0,0.620) 0%,rgba(0,0,0,0.593) 12.5%,rgba(0,0,0,0.523) 25%,rgba(0,0,0,0.424) 37.5%,rgba(0,0,0,0.310) 50%,rgba(0,0,0,0.196) 62.5%,rgba(0,0,0,0.097) 75%,rgba(0,0,0,0.027) 87.5%,rgba(0,0,0,0.000) 100%),radial-gradient(ellipse 38% 24% at 64% 50%,rgba(0,0,0,0.700) 0%,rgba(0,0,0,0.670) 12.5%,rgba(0,0,0,0.591) 25%,rgba(0,0,0,0.479) 37.5%,rgba(0,0,0,0.350) 50%,rgba(0,0,0,0.221) 62.5%,rgba(0,0,0,0.109) 75%,rgba(0,0,0,0.030) 87.5%,rgba(0,0,0,0.000) 100%),radial-gradient(ellipse 34% 22% at 94% 40%,rgba(0,0,0,0.620) 0%,rgba(0,0,0,0.593) 12.5%,rgba(0,0,0,0.523) 25%,rgba(0,0,0,0.424) 37.5%,rgba(0,0,0,0.310) 50%,rgba(0,0,0,0.196) 62.5%,rgba(0,0,0,0.097) 75%,rgba(0,0,0,0.027) 87.5%,rgba(0,0,0,0.000) 100%),linear-gradient(rgba(0,0,0,0.000) 14%,rgba(0,0,0,0.005) 19.5%,rgba(0,0,0,0.035) 25%,rgba(0,0,0,0.104) 30.5%,rgba(0,0,0,0.210) 36%,rgba(0,0,0,0.347) 41.5%,rgba(0,0,0,0.500) 47%,rgba(0,0,0,0.653) 52.5%,rgba(0,0,0,0.790) 58%,rgba(0,0,0,0.896) 63.5%,rgba(0,0,0,0.965) 69%,rgba(0,0,0,0.995) 74.5%,rgba(0,0,0,1.000) 80%);mask-image:radial-gradient(ellipse 34% 22% at 6% 52%,rgba(0,0,0,0.700) 0%,rgba(0,0,0,0.670) 12.5%,rgba(0,0,0,0.591) 25%,rgba(0,0,0,0.479) 37.5%,rgba(0,0,0,0.350) 50%,rgba(0,0,0,0.221) 62.5%,rgba(0,0,0,0.109) 75%,rgba(0,0,0,0.030) 87.5%,rgba(0,0,0,0.000) 100%),radial-gradient(ellipse 36% 22% at 33% 42%,rgba(0,0,0,0.620) 0%,rgba(0,0,0,0.593) 12.5%,rgba(0,0,0,0.523) 25%,rgba(0,0,0,0.424) 37.5%,rgba(0,0,0,0.310) 50%,rgba(0,0,0,0.196) 62.5%,rgba(0,0,0,0.097) 75%,rgba(0,0,0,0.027) 87.5%,rgba(0,0,0,0.000) 100%),radial-gradient(ellipse 38% 24% at 64% 50%,rgba(0,0,0,0.700) 0%,rgba(0,0,0,0.670) 12.5%,rgba(0,0,0,0.591) 25%,rgba(0,0,0,0.479) 37.5%,rgba(0,0,0,0.350) 50%,rgba(0,0,0,0.221) 62.5%,rgba(0,0,0,0.109) 75%,rgba(0,0,0,0.030) 87.5%,rgba(0,0,0,0.000) 100%),radial-gradient(ellipse 34% 22% at 94% 40%,rgba(0,0,0,0.620) 0%,rgba(0,0,0,0.593) 12.5%,rgba(0,0,0,0.523) 25%,rgba(0,0,0,0.424) 37.5%,rgba(0,0,0,0.310) 50%,rgba(0,0,0,0.196) 62.5%,rgba(0,0,0,0.097) 75%,rgba(0,0,0,0.027) 87.5%,rgba(0,0,0,0.000) 100%),linear-gradient(rgba(0,0,0,0.000) 14%,rgba(0,0,0,0.005) 19.5%,rgba(0,0,0,0.035) 25%,rgba(0,0,0,0.104) 30.5%,rgba(0,0,0,0.210) 36%,rgba(0,0,0,0.347) 41.5%,rgba(0,0,0,0.500) 47%,rgba(0,0,0,0.653) 52.5%,rgba(0,0,0,0.790) 58%,rgba(0,0,0,0.896) 63.5%,rgba(0,0,0,0.965) 69%,rgba(0,0,0,0.995) 74.5%,rgba(0,0,0,1.000) 80%);}
+.cp-mist-warm{bottom:-3px;height:calc(var(--tail) + 5vh);background:rgb(var(--glow));opacity:.55;-webkit-mask-image:radial-gradient(ellipse 40% 24% at 10% 34%,rgba(0,0,0,0.800) 0%,rgba(0,0,0,0.766) 12.5%,rgba(0,0,0,0.675) 25%,rgba(0,0,0,0.547) 37.5%,rgba(0,0,0,0.400) 50%,rgba(0,0,0,0.253) 62.5%,rgba(0,0,0,0.125) 75%,rgba(0,0,0,0.034) 87.5%,rgba(0,0,0,0.000) 100%),radial-gradient(ellipse 42% 22% at 44% 26%,rgba(0,0,0,0.700) 0%,rgba(0,0,0,0.670) 12.5%,rgba(0,0,0,0.591) 25%,rgba(0,0,0,0.479) 37.5%,rgba(0,0,0,0.350) 50%,rgba(0,0,0,0.221) 62.5%,rgba(0,0,0,0.109) 75%,rgba(0,0,0,0.030) 87.5%,rgba(0,0,0,0.000) 100%),radial-gradient(ellipse 44% 26% at 80% 36%,rgba(0,0,0,0.850) 0%,rgba(0,0,0,0.813) 12.5%,rgba(0,0,0,0.717) 25%,rgba(0,0,0,0.581) 37.5%,rgba(0,0,0,0.425) 50%,rgba(0,0,0,0.269) 62.5%,rgba(0,0,0,0.133) 75%,rgba(0,0,0,0.037) 87.5%,rgba(0,0,0,0.000) 100%),linear-gradient(rgba(0,0,0,0.000) 8%,rgba(0,0,0,0.005) 12.5%,rgba(0,0,0,0.035) 17%,rgba(0,0,0,0.104) 21.5%,rgba(0,0,0,0.210) 26%,rgba(0,0,0,0.347) 30.5%,rgba(0,0,0,0.500) 35%,rgba(0,0,0,0.653) 39.5%,rgba(0,0,0,0.790) 44%,rgba(0,0,0,0.896) 48.5%,rgba(0,0,0,0.965) 53%,rgba(0,0,0,0.995) 57.5%,rgba(0,0,0,1.000) 62%);mask-image:radial-gradient(ellipse 40% 24% at 10% 34%,rgba(0,0,0,0.800) 0%,rgba(0,0,0,0.766) 12.5%,rgba(0,0,0,0.675) 25%,rgba(0,0,0,0.547) 37.5%,rgba(0,0,0,0.400) 50%,rgba(0,0,0,0.253) 62.5%,rgba(0,0,0,0.125) 75%,rgba(0,0,0,0.034) 87.5%,rgba(0,0,0,0.000) 100%),radial-gradient(ellipse 42% 22% at 44% 26%,rgba(0,0,0,0.700) 0%,rgba(0,0,0,0.670) 12.5%,rgba(0,0,0,0.591) 25%,rgba(0,0,0,0.479) 37.5%,rgba(0,0,0,0.350) 50%,rgba(0,0,0,0.221) 62.5%,rgba(0,0,0,0.109) 75%,rgba(0,0,0,0.030) 87.5%,rgba(0,0,0,0.000) 100%),radial-gradient(ellipse 44% 26% at 80% 36%,rgba(0,0,0,0.850) 0%,rgba(0,0,0,0.813) 12.5%,rgba(0,0,0,0.717) 25%,rgba(0,0,0,0.581) 37.5%,rgba(0,0,0,0.425) 50%,rgba(0,0,0,0.269) 62.5%,rgba(0,0,0,0.133) 75%,rgba(0,0,0,0.037) 87.5%,rgba(0,0,0,0.000) 100%),linear-gradient(rgba(0,0,0,0.000) 8%,rgba(0,0,0,0.005) 12.5%,rgba(0,0,0,0.035) 17%,rgba(0,0,0,0.104) 21.5%,rgba(0,0,0,0.210) 26%,rgba(0,0,0,0.347) 30.5%,rgba(0,0,0,0.500) 35%,rgba(0,0,0,0.653) 39.5%,rgba(0,0,0,0.790) 44%,rgba(0,0,0,0.896) 48.5%,rgba(0,0,0,0.965) 53%,rgba(0,0,0,0.995) 57.5%,rgba(0,0,0,1.000) 62%);}
+.cp-wrap{position:absolute;z-index:2;top:var(--rise);left:0;right:0;max-width:1120px;margin:0 auto;padding:max(112px,14vh) 56px 0;}
 .cp-copy{width:400px;border-left:2px solid #FFD75E;padding:2px 0 4px 24px;font-family:'Bricolage Grotesque',sans-serif;}
 .cp-copy .loop-step-n{color:#fff;}
 .cp-copy b{display:block;font-size:30px;line-height:1.1;letter-spacing:-.7px;font-weight:800;}
-.cp-copy p{margin:10px 0 0;font-size:17px;line-height:1.55;color:rgba(255,255,255,.94);}
-.cp-switch{position:fixed;z-index:400;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:4px;padding:4px;border-radius:999px;background:#14175f;box-shadow:0 8px 26px rgba(0,0,0,.28);}
-.cp-switch button{appearance:none;border:0;background:none;color:rgba(255,255,255,.82);font:600 14px/1 'Bricolage Grotesque',sans-serif;min-height:44px;padding:0 16px;border-radius:999px;white-space:nowrap;cursor:pointer;}
-.cp-switch button[aria-pressed=true]{background:#fff;color:#14175f;}
-.cp-switch button:focus-visible{outline:2px solid #FFD75E;outline-offset:2px;}
-@media(min-width:901px){html:not(.cp-on-big) .loop-step:nth-of-type(n){padding-top:12px;padding-bottom:14px;}}
-@media(max-width:900px){
-  .loop-step:nth-of-type(4){order:8;}
-  .loop-row:nth-of-type(4){order:9;}
-}
+.cp-copy p{margin:10px 0 0;font-size:17px;line-height:1.55;color:#fff;}
+.cp-big+*{position:relative;z-index:1;}
 @media(max-height:520px) and (orientation:landscape){.cp-wrap{padding-top:64px;}.cp-copy{width:44vw;}.cp-copy b{font-size:22px;}.cp-copy p{font-size:14px;line-height:1.45;}}
 @media(max-width:600px),(max-width:900px) and (orientation:portrait){
-  .cp-stage::before{background:linear-gradient(rgba(24,26,92,.42),rgba(24,26,92,.2) 30%,rgba(24,26,92,0) 44%);}
-  .cp-big::before{height:72px;}
+  .cp-big{--rise:54vh;--tail:44vh;margin-top:-50px;}
+  .cp-shade{width:170vw;margin-left:-85vw;height:330px;top:calc(var(--rise) - 15px);opacity:.4;}
   .cp-wrap{padding:96px 20px 0;}.cp-copy{width:100%;border:0;padding:0;text-align:center;}
   .cp-copy b{font-size:22px;}.cp-copy p{font-size:15px;line-height:1.5;margin-top:6px;text-wrap:balance;}
 }
-@media(prefers-reduced-motion:reduce){.cp-big{height:auto;}.cp-stage{position:relative;height:100svh;}}
+/* the phone nav's floating pill: without the full-width box light mode was drawing behind it, and starting just
+   below the top edge, so iPhone Safari lets the page run up behind the clock instead of filling that in */
+@media(max-width:640px){
+  .light .nav.scrolled{background:transparent;border-color:transparent;box-shadow:none;}
+  .nav,.nav.scrolled{top:7px;margin-top:7px;padding:7px 16px;border-width:0;}
+  .nav::before{inset:0 7px;}
+}
+@media(prefers-reduced-motion:reduce){.cp-big{height:auto;}.cp-stage{position:relative;top:0;}}
 </style>
 
 <div class="site light" id="site">
@@ -2804,7 +2812,7 @@ html:not(.cp-on-big) .cp-big{display:none;}
         <div class="loop-sticky-nav">
           <span class="slbl">The Simple Loop</span>
           <h2 class="stitle loop-title">How Risers<br/><em>Works</em></h2>
-          <div class="loop-steps" role="tablist" aria-label="How Risers works — four steps">
+          <div class="loop-steps" role="tablist" aria-label="How Risers works — three steps">
             <button class="loop-step is-active" type="button" role="tab" aria-selected="true" data-step="0">
               <span class="loop-step-n">01</span>
               <span class="loop-step-title">Build &amp; Share Your Daily Plans</span>
@@ -2819,11 +2827,6 @@ html:not(.cp-on-big) .cp-big{display:none;}
               <span class="loop-step-n">03</span>
               <span class="loop-step-title">Celebrate Consistently, Together</span>
               <span class="loop-step-sub">Your circle sees your proof, and you’ll see theirs throughout the day. As you like and comment, you create the positive and energized space to build momentum into the next.</span>
-            </button>
-            <button class="loop-step cp-small" type="button" role="tab" aria-selected="false" data-step="3">
-              <span class="loop-step-n">04</span>
-              <span class="loop-step-title">Climb to a Shared Reward</span>
-              <span class="loop-step-sub">Pick a reward and a friend to go for it with. Every day you post takes you one step up. Reach your goal and it’s yours.</span>
             </button>
           </div>
         </div>
@@ -2852,20 +2855,14 @@ html:not(.cp-on-big) .cp-big{display:none;}
           </div>
         </div>
 
-        <!-- ROW 4 — The climb -->
-        <div class="loop-row cp-small" data-step="3">
-          <div class="loop-scene">
-            <div class="cp-card"><canvas id="cpCard" role="img" aria-label="A mountain in morning fog. Photos fill the trail day by day up to a takeout feast, and Dylan and Klaudia both reach their goal at sunset."></canvas></div>
-          </div>
-        </div>
-
       </div>
 
     </div>
   </section>
 
-  <!-- 3b. THE CLIMB, full screen (only with the switch) -->
-  <section class="cp-big" id="cpBig"><div class="cp-stage"><i class="cp-clear" id="cpClear"></i><canvas id="cpFull" role="img" aria-label="A mountain in spring morning fog. As you scroll, photos fill the trail up to a takeout feast, and the sun sets as Dylan and Klaudia both reach their goal."></canvas>
+  <!-- 3b. THE CLIMB -->
+  <section class="cp-big" id="cpBig"><div class="cp-stage" id="cpStage"><i class="cp-dawn"><i class="cp-shade" id="cpShade"></i></i><i class="cp-mist cp-mist-top"></i><i class="cp-clear" id="cpClear"></i><canvas id="cpFull" role="img" aria-label="A mountain in spring morning fog. As you scroll, photos fill the trail up to a takeout feast, and the sun sets as Dylan and Klaudia both reach their goal."></canvas>
+    <i class="cp-mist cp-mist-warm"></i><i class="cp-mist cp-mist-low"></i>
     <div class="cp-wrap"><div class="cp-copy"><span class="loop-step-n">04</span><b>Climb to a Shared Reward</b><p>Pick a reward and a friend to go for it with. Every day you post takes you one step up. Reach your goal and it’s yours.</p></div></div></div></section>
 
   <!-- 4. THE APP — moment of proof -->
@@ -5829,5 +5826,4 @@ function toggleMode() {
 <script>document.addEventListener('submit',e=>e.preventDefault(),true)</script>
 
 
-<div class="cp-switch" role="group" aria-label="Preview: size of the climb"><button type="button" data-cp="small" aria-pressed="true">In the steps</button><button type="button" data-cp="big" aria-pressed="false">Full screen</button></div>
-<script src="art.js?v=3"></script><script src="scene.js?v=3"></script><script src="preview.js?v=3"></script>
+<script src="art.js?v=15"></script><script src="scene.js?v=15"></script><script src="preview.js?v=15"></script>
