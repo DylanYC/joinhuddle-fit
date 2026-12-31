@@ -198,7 +198,7 @@ class ClimbScene {
   }
   start(s, ground) {
     const g = this.g, winter = s.season === 'winter'; g.save(); g.translate(91, -7 + this.geo.foot);
-    if (ground) { const deep = mix(this.p.hill, this.p.mountain[3], .62); g.fillStyle = this.lin(0, 580, 0, 800, [this.p.hill, deep]); g.fill(P('startHill')); g.fillStyle = this.lin(0, 560, 0, 740, [[255, 255, 255, .16], [255, 255, 255, 0]]); g.fill(P('startHillLight')); g.restore(); return; }
+    if (ground) { const deep = mix(this.p.hill, this.p.mountain[3], .62); g.fillStyle = this.lin(0, 575, 0, 720, [this.p.hill, deep]); g.fill(P('startHill')); g.fillStyle = this.lin(0, 560, 0, 662, [[255, 255, 255, .16], [255, 255, 255, 0]]); g.fill(P('startHillLight')); g.restore(); return; }
     g.save(); if (winter) { g.translate(-1, 5); g.fillStyle = '#1B1F7C'; for (const k of ['treeBig', 'treeSmall', 'treeTrunks']) g.fill(P(k)); }
     else { g.translate(-4, 5); const dot = (x, y, r, col) => { g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }; for (const [x, y, r, a, b] of [[8, 522, 7, '#F3A3C4', '#FFC9DD'], [21, 515, 8.5, '#F7B2CE', '#FFD9E7']]) { g.fillStyle = '#6B4433'; g.fillRect(x - 1.2, y + r * .4, 2.4, 541 - (x < 12 ? -2 : 2) - y - r * .4); dot(x, y, r, a); dot(x - r * .75, y + r * .45, r * .72, a); dot(x + r * .75, y + r * .45, r * .72, a); dot(x - r * .3, y - r * .25, r * .5, b); } for (const [x, y] of [[4, 549], [16, 545], [29, 547], [52, 544], [64, 547]]) dot(x, y, 1.7, '#FFE3EE'); }
     g.restore(); g.lineCap = 'round'; for (const [dx, w, col] of [[0, 4.4, '#D98B3A'], [-1, 1.6, '#F3B567']]) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(41 + dx, 538); g.lineTo(41 + dx, 500); g.stroke(); }
