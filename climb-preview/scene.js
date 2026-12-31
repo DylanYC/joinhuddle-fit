@@ -40,7 +40,7 @@ const geometry = room => {
 const crown = (i, n) => { if (n < 3) return [i ? 280 : 148, 151]; const at = t => [214 + 88 * Math.sin(t), 165.5 - 56 * Math.cos(t)], E = 2.06, N = 400, len = [0]; for (let k = 1; k <= N; k++) { const p = at(-E + 2 * E * (k - 1) / N), q = at(-E + 2 * E * k / N); len[k] = len[k - 1] + Math.hypot(q[0] - p[0], q[1] - p[1]); } const step = Math.min(44, len[N] / (n - 1)), want = len[N] / 2 + (i - (n - 1) / 2) * step; return at(-E + 2 * E * len.findIndex(v => v >= want - 1e-6) / N); };
 
 const images = {};
-const load = src => images[src] ||= new Promise(done => { const i = new Image(); i.onload = () => { images[src] = i; done(i); }; i.onerror = () => done(null); i.src = src; });
+const load = src => images[src] ||= new Promise(done => { const i = new Image(); i.onload = () => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => { images[src] = i; done(i); }); i.onerror = () => done(null); i.src = src; });
 const ready = src => images[src] instanceof Image ? images[src] : null;
 
 /** One scene on one canvas. Everything is painted once, up front; a frame only slides and fades those pictures.
