@@ -3,11 +3,11 @@
 const { Scene, clamp } = window.Climb, $ = id => document.getElementById(id), I = f => 'img/' + f;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pics = [['d01', 2, [.5, .25]], ['d02'], ['d03', 2], ['d04', 1, [.5, .2]], ['d05', 3], ['d06'], ['d07', 2, [.45, .5]], ['d08', 1, [.6, .6]], ['d09', 2], ['d10'], ['d11', 3, [.25, .3]], ['d12', 2], ['d13'], ['d14', 2, [.5, .25]], ['d15', 1, [.5, .3]]].map(([f, n = 1, at = [.5, .5]]) => ({ src: I(f + '.jpg'), n, at }));
-const cast = { goal: 15, pics, faces: [I('MainUser_Dylan.png'), I('Partner_Klaudia.png')], treats: { 3: '🥐', 7: '🍦', 11: '🍫' }, reward: ['🥡', 'Takeout feast'], hold: .72,
+const cast = { goal: 15, pics, faces: [I('MainUser_Dylan.png'), I('Partner_Klaudia.png')], treats: { 3: '🥐', 7: '🍦', 11: '🍫' }, reward: ['🍣', 'Sushi night'], hold: .72,
   // The same shading as .cp-shade, which carries it on above the canvas.
   shade: () => { const e = $('cpShade'); return [e.offsetLeft, e.offsetTop - $('cpFull').offsetTop, e.offsetWidth, e.offsetHeight, +getComputedStyle(e).opacity]; } };
 // The app's own headlines (progress_headline.dart).
-const words = (n, her, done) => done ? ['You both reached your goal', 'You and Klaudia both earned takeout feast'] : [`${15 - n} more to takeout feast`, her ? 'Klaudia already made it' : n ? `You’re at ${n} of 15` : 'Post today to start'];
+const words = (n, her, done) => done ? ['You both reached your goal', 'You and your friend both earned sushi night'] : [`${15 - n} more to sushi night`, her ? 'Your friend already made it' : n ? `You’re at ${n} of 15` : 'Post today to start'];
 const at = (raw, reached, count) => { const score = clamp(raw, 0, 15); return { score, count, reached, friend: Math.min(1, score / 13), friendUp: clamp((score - 13) / 1.4), words: words(Math.min(14, count), score > 13.7, reached > .25) }; };
 /** Follows a moving mark without ever jerking: its speed changes smoothly too. */
 const follow = lag => { let x = null, v = 0; return (to, dt) => { if (x === null || dt > .5) { v = 0; return x = to; } const w = 2 / lag, e = Math.exp(-w * dt), d = x - to, q = (v + w * d) * dt; v = (v - w * q) * e; x = to + (d + q) * e; return x; }; };
@@ -15,8 +15,9 @@ const follow = lag => { let x = null, v = 0; return (to, dt) => { if (x === null
 // Scrolling is the climb. The canvas is taller than the screen: what hangs below only shows once the climb is done and the page moves on.
 const sec = $('cpBig'), stage = $('cpStage'), full = $('cpFull'), slim = matchMedia('(max-width:600px),(max-width:900px) and (orientation:portrait)'), glide = follow(.2);
 const make = () => new Scene(full, w => { const h = $('cpClear').offsetHeight; if (slim.matches) { const u = Math.min(w / 402, (h - 226) / 546); return { u, x: w / 2 - 199 * u, y: h - 584 * u }; } const u = Math.min((h < 520 ? h - 46 : h) / 622, w / 760); return { u, x: w / 2 + Math.min(w, 1120) * .2 - 200 * u, y: h - 584 * u, copy: Math.max(0, w / 2 - 560) + 470 }; }, cast);
-const copy = document.querySelector('.cp-copy'); let shown = 1;
+const copy = document.querySelector('.cp-copy'), trail = document.querySelector('.cp-trail'); let shown = 1, led = 1;
 const draw = (s, now, dt) => { const r = sec.getBoundingClientRect(), gone = stage.offsetHeight - full.offsetTop - r.bottom, o = Math.round(clamp(1 - gone / 110) * 50) / 50; if (o !== shown) copy.style.opacity = shown = o; // the words bow out as the page moves on
+  const t = Math.round(clamp((r.top + full.offsetTop - 15) / 90) * 50) / 50; if (t !== led) trail.style.opacity = led = t; // its work is done once the climb fills the screen
   const p = calm ? 1 : glide(clamp((-r.top - full.offsetTop) / (r.height - stage.offsetHeight)), dt), raw = (p - .04) / .8 * 15, m = clamp(raw / 15); s.draw({ ...at(raw, clamp((p - .85) / .1), calm ? 15 : s.landed), time: m < .45 ? clamp((m - .08) / .37) : 1 + clamp((m - .5) / .5), fog: 1.3 - .6 * m }, now, dt); };
 
 // The page's own colour behind everything, for the edges a phone shows past the page.

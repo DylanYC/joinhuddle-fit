@@ -109,8 +109,9 @@ class ClimbScene {
   }
   /** Soft shading behind the page's own words: [left, top, width, height, strength] in CSS pixels, painted under everything but the sky. */
   shadeBake() {
-    const q = this.cast.shade?.(); this.shade = null; if (!q) return; const [x, y, w, h, o] = q, e = document.createElement('canvas'), W = e.width = Math.ceil(w / 2), H = e.height = Math.ceil(h / 2), f = e.getContext('2d'); f.translate(W / 2, H / 2); f.scale(1, H / W);
-    const r = f.createRadialGradient(0, 0, 0, 0, 0, W / 2); for (let i = 0; i <= 16; i++) r.addColorStop(i / 16, `rgba(22,30,110,${o * (1 - smooth(i / 16))})`); f.fillStyle = r; f.fillRect(-W, -W, W * 2, W * 2); const { u, ox, oy } = this; this.shade = { e, x: (x - ox) / u, y: (y - oy) / u, w: w / u, h: h / u };
+    const q = this.cast.shade?.(); this.shade = null; if (!q) return; const [x, y, w, h, o] = q, e = document.createElement('canvas'), W = e.width = Math.ceil(w / 8), H = e.height = Math.ceil(h / 8), f = e.getContext('2d'), m = f.createImageData(W, H);
+    // Dot by dot: iPhones leave two dark specks in a stretched round gradient.
+    for (let i = 0, k = 0; i < H; i++) for (let j = 0; j < W; j++, k += 4) { m.data[k] = 22; m.data[k + 1] = 30; m.data[k + 2] = 110; m.data[k + 3] = 255 * o * (1 - smooth(Math.min(1, Math.hypot((j + .5) / W * 2 - 1, (i + .5) / H * 2 - 1)))); } f.putImageData(m, 0, 0); const { u, ox, oy } = this; this.shade = { e, x: (x - ox) / u, y: (y - oy) / u, w: w / u, h: h / u };
   }
   fogBake() {
     const Z = this.R - this.L, k = this.u / 4, n = Math.max(2, Math.round(Z / 300)), pad = 60, top = Math.max(this.T, 250); this.fogEl = document.createElement('canvas'); this.fogEl.width = Math.ceil(Z * k); this.fogEl.height = Math.ceil((this.B - top) * k); this.fogTop = top; this.fogK = k;
