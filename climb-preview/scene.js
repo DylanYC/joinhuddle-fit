@@ -98,7 +98,7 @@ class ClimbScene {
     this.rayPic = this.rayPic || (() => { const e = document.createElement('canvas'), z = 420; e.width = e.height = z; const g = e.getContext('2d'); g.translate(z / 2, z / 2); g.scale(z / 480, z / 480); const q = g.createRadialGradient(0, 0, 0, 0, 0, 178); q.addColorStop(.2, 'rgba(255,243,196,.42)'); q.addColorStop(.5, 'rgba(255,243,196,.17)'); q.addColorStop(1, 'rgba(255,243,196,0)'); g.fillStyle = q; g.beginPath(); for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6 + .13, w = .115; g.moveTo(0, 0); g.lineTo(240 * Math.cos(a - w), 240 * Math.sin(a - w)); g.lineTo(240 * Math.cos(a + w), 240 * Math.sin(a + w)); g.closePath(); } g.fill(); return e; })();
     if (c.faces) for (const [i, r] of [[0, 17], [1, 12]]) for (const [n, col] of [['', '#FFD75E'], ['w', '#fff']]) this.sprite('face' + i + n, r * 2.4, r * 2.4, i ? 1.36 : 1.08, () => this.disc(c.faces[i], r, col));
     if (c.pics) {
-      this.sprite('sign', 116, 72, 1, g => { g.translate(-138, -(520 + this.geo.foot)); this.start(c, false); });
+      this.sprite('sign', 116, 82, 1, g => { g.translate(-138, -(520 + this.geo.foot)); this.start(c, false); });
       this.sprite('ringGold', 32, 42, 1.4 * this.k, () => this.tile(null, '#FFD75E', 2));
       this.sprite('next', 32, 42, this.k, g => { g.setLineDash([3.6, 2.6]); this.tile(null, '#fff', 1.7); g.setLineDash([]); g.strokeStyle = '#fff'; g.lineWidth = 2.4; g.lineCap = 'round'; g.beginPath(); g.moveTo(-5.5, 0); g.lineTo(5.5, 0); g.moveTo(0, -5.5); g.lineTo(0, 5.5); g.stroke(); });
       c.pics.forEach((pic, i) => { this.sprite('pic' + (i + 1), 30, 39, 1.25 * this.k, () => { this.tile('#fff'); this.photo(pic.src, -11.7, -16.2, 23.4, 32.4, 3.4, pic.at); }); });
@@ -135,7 +135,7 @@ class ClimbScene {
   ground(paint) { const g = this.g; g.save(); g.translate(0, 250 + this.geo.drop); g.scale(1, this.geo.stretch); g.translate(0, -250); paint(); g.restore(); }
   rays(o) { if (o <= .002) return; const g = this.g; g.save(); this.toCrest(); g.translate(214, 161); g.rotate((this.now / 28 % 1) * Math.PI / 6); g.globalAlpha = o; g.drawImage(this.rayPic, -240, -240, 480, 480); g.restore(); }
   clouds(i, f) {
-    const wide = this.R - this.L, list = [[136, 80, 90, .17, .88], [112, 62, 126, .86, .88], [258, 56, 158, .05, .7]]; if (wide > 560) list.push([204, 96, 190, .3, .8], [-6, 74, 170, .56, .7], [232, 74, 210, .93, .75]);
+    const wide = this.R - this.L, list = [[136, 80, 90, .17, .88], [112, 62, 126, .86, .88], [258, 56, 158, .05, .7]]; if (wide > 560) list.push([204, 96, 190, .3, .8], [170, 74, 170, .53, .75], [232, 74, 210, .93, .75]);
     for (const [y, w, secs, at, o] of list) { if (this.cast.title && y < 60) continue; const x = this.L - 100 + (wide + 120) * ((this.now / (secs * wide / 402) + at) % 1), a = o * (this.copy && y > 20 && y < 225 ? smooth((x - this.copy) / 90) : 1), k = w / 80, X = x + 41 * k, Y = y + this.geo.drop + 17 * k; this.stamp('cloud' + i, X, Y, k, a * (1 - f) / (1 - a * f)); this.stamp('cloud' + (i + 1), X, Y, k, a * f); }
   }
   places(s) {
