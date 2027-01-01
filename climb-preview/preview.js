@@ -14,11 +14,19 @@ const follow = lag => { let x = null, v = 0; return (to, dt) => { if (x === null
 
 // Scrolling is the climb. The canvas is taller than the screen: what hangs below only shows once the climb is done and the page moves on.
 const sec = $('cpBig'), stage = $('cpStage'), full = $('cpFull'), slim = matchMedia('(max-width:600px),(max-width:900px) and (orientation:portrait)'), glide = follow(.2);
-const make = () => new Scene(full, w => { const h = $('cpClear').offsetHeight; if (slim.matches) { const u = Math.min(w / 402, (h - 226) / 546); return { u, x: w / 2 - 199 * u, y: h - 584 * u }; } const u = Math.min((h < 520 ? h - 46 : h) / 622, w / 760); return { u, x: w / 2 + Math.min(w, 1120) * .2 - 200 * u, y: h - 584 * u, copy: Math.max(0, w / 2 - 560) + 470 }; }, cast);
+// The hint at the side sits in the open sky beside the peak, clear of every photo.
+const beside = v => { stage.style.setProperty('--keep', Math.round(v.y + 275 * v.u) + 'px'); return v; };
+const make = () => new Scene(full, w => { const h = $('cpClear').offsetHeight; if (slim.matches) { const u = Math.min(w / 402, (h - 226) / 546); return beside({ u, x: w / 2 - 199 * u, y: h - 584 * u }); } const u = Math.min((h < 520 ? h - 46 : h) / 622, w / 760); return beside({ u, x: w / 2 + Math.min(w, 1120) * .2 - 200 * u, y: h - 584 * u, copy: Math.max(0, w / 2 - 560) + 470 }); }, cast);
 const copy = document.querySelector('.cp-copy'), trail = document.querySelector('.cp-trail'); let shown = 1, led = 1;
+// "Keep scrolling": there as the climb locks in. The words leave once it is clear the visitor is driving, and come back if they stop on the way.
+const keep = $('cpKeep'), [line, dot] = keep.querySelectorAll('i,b'), hint = { o: 0, q: -1, age: 0, still: 0, from: 0, quiet: false };
+const guide = (y, q, dt) => { const o = Math.round(clamp((105 - y) / 90) * clamp((.92 - q) / .06) * 50) / 50, k = clamp(q / .86); if (o !== hint.o) keep.style.opacity = hint.o = o; if (!o) { hint.age = 0; hint.from = q; if (hint.quiet) keep.classList.toggle('is-quiet', hint.quiet = false); return; }
+  hint.age += dt; if (Math.abs(q - hint.q) > .0004) { hint.still = 0; hint.q = q; line.style.transform = `scaleY(${k.toFixed(4)})`; dot.style.transform = `translateY(${(60 * k).toFixed(2)}px)`; } else hint.still += dt;
+  const quiet = hint.quiet ? hint.still < 1 : hint.age > 1.6 && hint.still < .2 && Math.abs(q - hint.from) > (hint.from < .05 ? .25 : .04); if (quiet !== hint.quiet) { if (!quiet) hint.from = q; keep.classList.toggle('is-quiet', hint.quiet = quiet); } };
 const draw = (s, now, dt) => { const r = sec.getBoundingClientRect(), gone = stage.offsetHeight - full.offsetTop - r.bottom, o = Math.round(clamp(1 - gone / 110) * 50) / 50; if (o !== shown) copy.style.opacity = shown = o; // the words bow out as the page moves on
   const t = Math.round(clamp((r.top + full.offsetTop - 15) / 90) * 50) / 50; if (t !== led) trail.style.opacity = led = t; // its work is done once the climb fills the screen
-  const p = calm ? 1 : glide(clamp((-r.top - full.offsetTop) / (r.height - stage.offsetHeight)), dt), raw = (p - .04) / .8 * 15, m = clamp(raw / 15); s.draw({ ...at(raw, clamp((p - .85) / .1), calm ? 15 : s.landed), time: m < .45 ? clamp((m - .08) / .37) : 1 + clamp((m - .5) / .5), fog: 1.3 - .6 * m }, now, dt); };
+  const q = clamp((-r.top - full.offsetTop) / (r.height - stage.offsetHeight)); if (!calm) guide(r.top + full.offsetTop, q, dt);
+  const p = calm ? 1 : glide(q, dt), raw = (p - .04) / .8 * 15, m = clamp(raw / 15); s.draw({ ...at(raw, clamp((p - .85) / .1), calm ? 15 : s.landed), time: m < .45 ? clamp((m - .08) / .37) : 1 + clamp((m - .5) / .5), fog: 1.3 - .6 * m }, now, dt); };
 
 // The page's own colour behind everything, for the edges a phone shows past the page.
 const site = $('site'), ground = () => { document.documentElement.style.background = site.classList.contains('light') ? '#f4f4f8' : '#050510'; }; ground(); new MutationObserver(ground).observe(site, { attributes: true, attributeFilter: ['class'] });
