@@ -422,14 +422,18 @@
      tiles are 32px and stand beside the card; here they are 52px and overlap
      its left edge by 12px (Dylan, 2026-12-26), which only ever covers the
      card's own padding, never the photo or the words.
-     Each picture is LAID OUT at its popped size (124px) and scaled down to
+     Each picture is LAID OUT at its popped size (88px) and scaled down to
      rest, so it is sharp when it blows up; its stroke, corners and shadow are
      therefore 1/--rx-rest of what they look like at rest. */
-  .loop-feed-scene.has-rail{width:328px;--rx-rest:.4194;--rx-dx:9px;}
+  .loop-feed-scene.has-rail{width:328px;--rx-rest:.5909;--rx-dx:5px;}
   .loop-feed-row{display:flex;align-items:flex-start;}
   .loop-feed-row .loop-feed-halo{flex:1;min-width:0;}
   .loop-rail{position:relative;z-index:2;width:40px;flex-shrink:0;padding-top:4px;}
-  .loop-rail::before{content:"";position:absolute;left:25px;top:28px;bottom:8px;width:2px;background:rgba(255,255,255,.12);}
+  /* The line tucks 4px under the "+" and only reaches down past a reaction
+     once that reaction has landed (--rx-line = how many are still to land),
+     so it never hangs out below on its own. */
+  .loop-rail::before{content:"";position:absolute;left:25px;top:28px;bottom:65px;width:2px;background:rgba(255,255,255,.12);
+    clip-path:inset(0 0 calc(var(--rx-line,0) * 77px) 0);transition:clip-path .35s cubic-bezier(.22,.61,.36,1);}
   #site.light .loop-rail::before{background:#E3E1DA;}
   .loop-rail-marker{position:relative;display:block;margin-left:14px;}
   .loop-rail-tiles{position:relative;width:52px;display:flex;flex-direction:column;gap:8px;margin-top:12px;}
@@ -437,16 +441,17 @@
   .loop-rail-tile{appearance:none;border:0;padding:0;background:none;position:relative;display:block;cursor:pointer;-webkit-tap-highlight-color:transparent;}
   .loop-rail-tile.is-popping{z-index:3;}
   .loop-rail-tile:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
-  .loop-rail-pic{position:absolute;left:50%;top:50%;width:124px;height:165px;margin:-82.5px 0 0 -62px;transform:scale(var(--rx-rest));
-    border-radius:25px;overflow:hidden;background:#CFD1FF;box-shadow:0 7px 22px rgba(0,0,0,.26);pointer-events:none;}
-  .loop-rail-pic::after{content:"";position:absolute;inset:0;border:4.5px solid #5B60F0;border-radius:25px;}
+  .loop-rail-pic{position:absolute;left:50%;top:50%;width:88px;height:117px;margin:-58.5px 0 0 -44px;transform:scale(var(--rx-rest));
+    border-radius:18px;overflow:hidden;background:#CFD1FF;box-shadow:0 5px 16px rgba(0,0,0,.24);pointer-events:none;}
+  .loop-rail-pic::after{content:"";position:absolute;inset:0;border:3.2px solid #5B60F0;border-radius:18px;}
   .loop-rail-pic img{width:100%;height:100%;object-fit:cover;display:block;}
   .loop-rail-tile.is-waiting{visibility:hidden;}
   .loop-rail-more{display:flex;align-items:center;justify-content:center;background:#CFD1FF;color:#292D91;font-size:14px;font-weight:700;}
   /* "+": sits where the next reaction lands, and steps down as each arrives */
   .loop-rail-add{position:relative;display:flex;align-items:center;justify-content:center;background:var(--bg);border:1.5px dashed rgba(255,255,255,.28);color:#8E91A3;font-size:20px;line-height:1;transition:translate .6s cubic-bezier(.22,.61,.36,1);}
   #site.light .loop-rail-add{border-color:#A9A69C;color:#8E8E8E;}
-  @media (max-width:900px){.loop-feed-scene.has-rail{--rx-dx:40px;}}
+  @media (max-width:900px){.loop-feed-scene.has-rail{--rx-dx:14px;}}
+  @media (max-width:360px){.loop-feed-scene.has-rail{--rx-dx:19px;}}
   /* GIF comment: the newest plays under its line, inside 128x72, r10. */
   .ftask-gifnote{color:#6B6E85;font-weight:600;}
   .ftask-gif{margin:6px 0 2px;display:inline-block;vertical-align:top;}
@@ -4432,25 +4437,27 @@ function toggleMode() {
     const stepAdd = function (left) { if (add) add.style.translate = left ? '0 ' + (-77 * left) + 'px' : ''; };
 
     tiles.forEach(function (t) { t.classList.add('is-waiting'); });
+    const stepLine = function (left) { rail.style.setProperty('--rx-line', left); };
     stepAdd(tiles.length);
+    stepLine(tiles.length);
 
     function pop(tile, arriving) {
       const css = getComputedStyle(root);
       const rest = parseFloat(css.getPropertyValue('--rx-rest'));
       const dx = css.getPropertyValue('--rx-dx').trim();
-      // keep the blown-up picture (165px tall) clear of the fixed nav
+      // keep the blown-up picture (117px tall) clear of the fixed nav
       const box = tile.getBoundingClientRect();
-      const dy = Math.max(0, 84 + 88 - (box.top + box.height / 2));
+      const dy = Math.max(0, 84 + 64 - (box.top + box.height / 2));
       const at = function (x, scale, deg) { return 'translate(' + x + ',' + (x === dx ? dy : 0) + 'px) scale(' + scale + ') rotate(' + deg + 'deg)'; };
       const home = at('0px', rest, 0);
       tile.classList.remove('is-waiting');
       tile.classList.add('is-popping');
       const anim = tile.firstChild.animate([
         { offset: 0,   transform: arriving ? at('0px', rest * .4, 0) : home, opacity: arriving ? 0 : 1, easing: 'cubic-bezier(.2,.8,.3,1)' },
-        { offset: .16, transform: at(dx, 1.06, -7), opacity: 1, easing: 'ease-in-out' },
-        { offset: .27, transform: at(dx, 1.04, 6), easing: 'ease-in-out' },
-        { offset: .38, transform: at(dx, 1.01, -3.5), easing: 'ease-in-out' },
-        { offset: .48, transform: at(dx, 1, 1.5), easing: 'ease-in-out' },
+        { offset: .16, transform: at(dx, 1.03, -3.5), opacity: 1, easing: 'ease-in-out' },
+        { offset: .27, transform: at(dx, 1.02, 3), easing: 'ease-in-out' },
+        { offset: .38, transform: at(dx, 1, -1.75), easing: 'ease-in-out' },
+        { offset: .48, transform: at(dx, 1, .75), easing: 'ease-in-out' },
         { offset: .56, transform: at(dx, 1, 0), easing: 'linear' },
         { offset: .64, transform: at(dx, 1, 0), easing: 'cubic-bezier(.5,0,.2,1)' },
         { offset: .88, transform: at('0px', rest * .94, 0), easing: 'ease-out' },
@@ -4491,6 +4498,8 @@ function toggleMode() {
         later(function () { pop(t, true); }, i * RX_NEXT_MS);
         // the "+" makes room just as the picture heads for its place
         later(function () { stepAdd(tiles.length - 1 - i); }, i * RX_NEXT_MS + RX_POP_MS * .55);
+        // and the line follows only once the picture has landed
+        later(function () { stepLine(tiles.length - 1 - i); }, i * RX_NEXT_MS + RX_POP_MS * .9);
       });
       later(function () { busy = false; hello(); }, (tiles.length - 1) * RX_NEXT_MS + RX_POP_MS + 350);
     }
